@@ -1,0 +1,1119 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c352f">
+  <title>حاسبة الابتعاث | احسب مستحقاتك بسهولة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f6f3; --surface: rgba(255,255,255,.91); --surface-solid: #fff;
+      --surface-soft: #f6f8f6; --ink: #17352f; --muted: #71817c;
+      --line: #e2e9e5; --green: #0c5848; --green-2: #13745e; --green-soft: #e3f2ec;
+      --gold: #c8a55e; --gold-soft: #fbf4e4; --red: #b94a48; --red-soft: #fff0ef;
+      --shadow: 0 16px 48px rgba(18,54,44,.08); --shadow-sm: 0 5px 18px rgba(18,54,44,.06);
+      --radius: 22px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark; --bg:#101b19; --surface:rgba(27,42,38,.94); --surface-solid:#1b2a26;
+        --surface-soft:#22332e; --ink:#e7f0eb; --muted:#a3b4ad; --line:#33463f;
+        --green:#77cfad; --green-2:#4eae8d; --green-soft:#203c33; --gold:#dfc17f;
+        --gold-soft:#3c3525; --red:#ff918a; --red-soft:#402927; --shadow:0 16px 48px rgba(0,0,0,.24);
+        --shadow-sm:0 5px 18px rgba(0,0,0,.18);
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark; --bg:#101b19; --surface:rgba(27,42,38,.94); --surface-solid:#1b2a26;
+      --surface-soft:#22332e; --ink:#e7f0eb; --muted:#a3b4ad; --line:#33463f;
+      --green:#77cfad; --green-2:#4eae8d; --green-soft:#203c33; --gold:#dfc17f;
+      --gold-soft:#3c3525; --red:#ff918a; --red-soft:#402927; --shadow:0 16px 48px rgba(0,0,0,.24);
+      --shadow-sm:0 5px 18px rgba(0,0,0,.18);
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      margin:0; min-height:100vh; color:var(--ink); background:
+        radial-gradient(ellipse at 12% 0%, rgba(201,165,94,.12), transparent 34rem),
+        radial-gradient(ellipse at 92% 20%, rgba(19,116,94,.09), transparent 38rem), var(--bg);
+      font-family:"Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif; font-size:16px;
+      padding-bottom:calc(86px + env(safe-area-inset-bottom));
+    }
+    button, input, select { font:inherit; }
+    button { color:inherit; }
+    .shell { width:min(1160px, calc(100% - 32px)); margin:auto; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; padding:24px 0 20px; gap:16px; }
+    .brand { display:flex; align-items:center; gap:13px; min-width:0; }
+    .brand-mark { width:48px; height:48px; display:grid; place-items:center; border-radius:16px; color:#fff; background:linear-gradient(145deg,#12664f,#0a3b33); box-shadow:0 8px 18px #0c584833; flex:none; }
+    .brand-mark svg { width:25px; height:25px; }
+    .brand h1 { font-size:22px; line-height:1.15; margin:0; font-weight:800; letter-spacing:-.3px; }
+    .brand p { color:var(--muted); font-size:13px; margin:4px 0 0; }
+    .top-actions { display:flex; gap:8px; }
+    .icon-button { border:1px solid var(--line); background:var(--surface); width:46px; height:46px; border-radius:14px; display:grid; place-items:center; cursor:pointer; transition:.2s; }
+    .icon-button:hover { border-color:var(--green-2); transform:translateY(-1px); }
+    .icon-button svg { width:19px; height:19px; }
+    .tabs { display:flex; gap:6px; padding:6px; background:var(--surface); border:1px solid var(--line); border-radius:17px; width:max-content; max-width:100%; box-shadow:var(--shadow-sm); margin-bottom:22px; }
+    .tab-button { min-height:44px; padding:0 18px; border:0; border-radius:12px; background:transparent; color:var(--muted); cursor:pointer; font-weight:700; display:flex; gap:9px; align-items:center; transition:.2s; }
+    .tab-button svg { width:17px; height:17px; }
+    .tab-button[aria-selected="true"] { background:var(--green); color:#fff; box-shadow:0 5px 12px #0c58482b; }
+    main { padding-bottom:32px; }
+    .view { animation:rise .35s ease both; }
+    @keyframes rise { from {opacity:0; transform:translateY(8px)} to {opacity:1; transform:none} }
+    .intro { margin:0 0 18px; }
+    .eyebrow { color:var(--green-2); font-weight:800; font-size:13px; margin:0 0 5px; }
+    h2 { font-size:25px; margin:0; font-weight:800; }
+    .subcopy { color:var(--muted); margin:6px 0 0; line-height:1.65; }
+    .calculator-grid { display:grid; grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr); align-items:start; gap:20px; }
+    .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); backdrop-filter:blur(12px); }
+    .form-card { padding:24px; }
+    .card-heading { display:flex; align-items:center; gap:10px; margin:0 0 18px; font-size:17px; font-weight:800; }
+    .heading-icon { color:var(--green-2); width:36px; height:36px; border-radius:12px; display:grid; place-items:center; background:var(--green-soft); }
+    .heading-icon svg { width:18px; height:18px; }
+    .field { margin-bottom:16px; }
+    .field-label { display:flex; align-items:center; justify-content:space-between; margin-bottom:7px; font-weight:700; font-size:14px; gap:8px; }
+    .field-label small { font-size:12px; font-weight:500; color:var(--muted); }
+    .salary-wrap { position:relative; }
+    .salary-input { width:100%; height:52px; border:1px solid var(--line); border-radius:13px; padding:0 15px 0 54px; background:var(--surface-solid); color:var(--ink); direction:ltr; text-align:right; font-size:17px; outline:none; transition:.2s; }
+    .currency { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--muted); display:flex; align-items:center; gap:5px; font-size:13px; pointer-events:none; }
+    .currency svg { width:18px; height:18px; }
+    input:focus, select:focus { border-color:var(--green-2)!important; box-shadow:0 0 0 3px color-mix(in srgb,var(--green-2) 16%, transparent); }
+    .date-block { border:1px solid var(--line); border-radius:17px; padding:15px; background:var(--surface-solid); margin-bottom:13px; }
+    .date-block-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; gap:8px; }
+    .date-title { display:flex; gap:8px; align-items:center; font-weight:800; font-size:15px; }
+    .date-title svg { width:17px; height:17px; color:var(--green-2); }
+    .segmented { display:flex; padding:3px; border-radius:10px; background:var(--surface-soft); border:1px solid var(--line); }
+    .segmented button { cursor:pointer; min-height:32px; padding:0 10px; font-size:12px; font-weight:700; color:var(--muted); background:transparent; border:0; border-radius:7px; }
+    .segmented button[aria-pressed="true"] { color:#fff; background:var(--green); }
+    .date-selects { display:grid; grid-template-columns:1fr 1.35fr 1fr; gap:8px; }
+    .date-selects select { min-width:0; width:100%; height:48px; border:1px solid var(--line); border-radius:11px; background:var(--surface-soft); color:var(--ink); padding:0 9px; outline:none; font-size:15px; }
+    .date-equivalent { min-height:20px; color:var(--muted); font-size:12px; margin:8px 2px 0; }
+    .salary-years { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .year-field { margin-bottom:0; }
+    .check-row { display:flex; align-items:center; gap:10px; color:var(--ink); font-size:14px; font-weight:600; padding:8px 2px 2px; cursor:pointer; }
+    .check-row input { appearance:none; width:21px; height:21px; border:1.5px solid var(--line); border-radius:6px; background:var(--surface-solid); margin:0; display:grid; place-items:center; cursor:pointer; flex:none; }
+    .check-row input:checked { background:var(--green); border-color:var(--green); }
+    .check-row input:checked:after { content:""; width:9px; height:5px; border:2px solid white; border-top:0; border-right:0; transform:rotate(-45deg); margin-top:-2px; }
+    .form-error { display:none; align-items:flex-start; gap:8px; padding:11px 12px; border-radius:12px; margin-top:12px; background:var(--red-soft); color:var(--red); font-size:13px; line-height:1.5; }
+    .form-error.show { display:flex; }
+    .form-error svg { width:18px; height:18px; flex:none; }
+    .form-actions { display:flex; gap:10px; margin-top:18px; }
+    .primary, .secondary { min-height:50px; border-radius:13px; padding:0 18px; cursor:pointer; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:9px; transition:transform .18s, box-shadow .18s, background .18s; }
+    .primary { color:#fff; border:0; background:linear-gradient(135deg,#13745e,#0b4b3e); box-shadow:0 8px 18px #0c584829; }
+    .primary:hover { transform:translateY(-2px); box-shadow:0 12px 22px #0c58483b; }
+    .secondary { color:var(--ink); border:1px solid var(--line); background:var(--surface-solid); }
+    .secondary:hover { border-color:var(--green-2); background:var(--green-soft); }
+    .primary svg,.secondary svg { width:18px; height:18px; }
+    .result-column { display:flex; flex-direction:column; gap:16px; }
+    .result-card { overflow:hidden; padding:24px; position:relative; background:linear-gradient(145deg,#0c493e,#0b342e); color:#fff; border:0; }
+    .result-card:before { content:""; position:absolute; width:230px; height:230px; border:1px solid #ffffff16; border-radius:50%; top:-135px; left:-50px; box-shadow:0 0 0 24px #ffffff08,0 0 0 50px #ffffff05; }
+    .result-top { position:relative; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .result-label { color:#d5e8df; font-size:14px; font-weight:600; }
+    .result-chip { color:#f3d996; background:#ffffff14; border:1px solid #ffffff20; padding:6px 10px; border-radius:9px; font-size:11px; }
+    .total { position:relative; direction:ltr; text-align:right; display:flex; align-items:baseline; gap:8px; justify-content:flex-start; margin:15px 0 3px; font-size:clamp(34px,5vw,47px); font-weight:800; letter-spacing:-1px; }
+    .total small { font-size:15px; color:#d5e8df; font-weight:600; letter-spacing:0; }
+    .result-caption { position:relative; color:#c0d8ce; font-size:12px; }
+    .stat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:21px; position:relative; }
+    .stat { border-top:1px solid #ffffff24; padding-top:11px; }
+    .stat strong { display:block; font-size:17px; font-weight:800; }
+    .stat span { display:block; font-size:11px; color:#c0d8ce; margin-top:3px; }
+    .details-card,.history-card { padding:20px; }
+    .section-title { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 14px; font-size:16px; font-weight:800; }
+    .section-title .mini { display:flex; align-items:center; gap:8px; }
+    .section-title svg { width:18px; height:18px; color:var(--green-2); }
+    .table-wrap { overflow:hidden; }
+    table { border-collapse:collapse; width:100%; font-size:13px; }
+    th { text-align:right; color:var(--muted); font-weight:700; font-size:11px; padding:9px 7px; border-bottom:1px solid var(--line); }
+    td { padding:11px 7px; border-bottom:1px solid var(--line); }
+    tr:last-child td { border-bottom:0; }
+    .money-cell { font-weight:800; white-space:nowrap; }
+    .rate-badge { display:inline-flex; padding:4px 8px; border-radius:8px; background:var(--green-soft); color:var(--green); font-weight:800; white-space:nowrap; }
+    .rate-badge.low { background:var(--gold-soft); color:#8a6a2c; }
+    .progress-block { margin-top:17px; }
+    .progress-head { display:flex; justify-content:space-between; gap:10px; align-items:center; font-size:12px; margin-bottom:8px; }
+    .progress-legend { display:flex; gap:13px; color:var(--muted); }
+    .legend-item { display:flex; align-items:center; gap:5px; }
+    .dot { width:8px; height:8px; border-radius:50%; background:var(--green-2); }
+    .dot.gold { background:var(--gold); }
+    .progress { height:10px; display:flex; overflow:hidden; border-radius:10px; background:var(--surface-soft); }
+    .progress-high { background:linear-gradient(90deg,#199273,#3ab392); transition:width .5s ease; }
+    .progress-low { background:linear-gradient(90deg,#c8a55e,#e3c67e); transition:width .5s ease; }
+    .steps { display:grid; gap:10px; }
+    .step { display:flex; align-items:flex-start; gap:10px; padding:11px 12px; border-radius:12px; background:var(--surface-soft); font-size:13px; line-height:1.55; }
+    .step-icon { width:24px; height:24px; flex:none; display:grid; place-items:center; color:var(--green-2); background:var(--green-soft); border-radius:8px; }
+    .step-icon svg { width:14px; height:14px; }
+    .step strong { color:var(--ink); }
+    .result-tools { display:flex; flex-wrap:wrap; gap:8px; }
+    .result-tools button { flex:1; min-width:105px; min-height:44px; padding:0 10px; font-size:12px; }
+    .history-list { display:grid; gap:9px; }
+    .history-item { padding:11px 12px; border:1px solid var(--line); border-radius:12px; background:var(--surface-solid); display:flex; justify-content:space-between; gap:10px; align-items:center; font-size:12px; }
+    .history-item strong { display:block; font-size:14px; margin-bottom:3px; }
+    .history-item span { color:var(--muted); }
+    .empty { color:var(--muted); text-align:center; font-size:13px; padding:14px 0; }
+    .converter-card { padding:24px; max-width:760px; }
+    .converter-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:center; }
+    .convert-arrow { text-align:center; color:var(--gold); display:none; }
+    .convert-output { padding:18px; border-radius:15px; border:1px solid var(--line); background:var(--surface-soft); min-height:104px; }
+    .convert-output span { color:var(--muted); font-size:12px; display:block; margin-bottom:8px; }
+    .convert-output strong { font-size:20px; line-height:1.5; }
+    .weekday { margin-top:8px; color:var(--green-2); font-size:13px; font-weight:700; }
+
+    /* التقرير الرسمي المتناسق */
+    .official-report { display:none; direction:rtl; color:#000; background:#fff; font-family:"Tajawal","Arial","Tahoma",sans-serif; }
+    .official-sheet { width:210mm; min-height:297mm; margin:0 auto; padding:12mm 12mm 14mm; background:#fff; }
+    .official-header {
+      display:grid;
+      grid-template-columns:1fr auto 1fr;
+      align-items:center;
+      gap:10px;
+      margin-bottom:4mm;
+    }
+    .official-right-lines {
+      text-align:right;
+      font-size:14px;
+      font-weight:800;
+      line-height:1.65;
+    }
+    .official-right-lines .dotted-line {
+      font-weight:700;
+      letter-spacing:1px;
+    }
+    .official-logo-wrap {
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+    .official-logo {
+      width:78px;
+      height:78px;
+      object-fit:contain;
+      display:block;
+    }
+    .official-report table { width:100%; border-collapse:collapse; margin:0; table-layout:fixed; text-align:center; font-size:13px; }
+    .official-report table + table { margin-top:-1.5px; }
+    .official-report th, .official-report td {
+      border:1.5px solid #000;
+      padding:7px 5px;
+      vertical-align:middle;
+      min-height:32px;
+      line-height:1.4;
+      word-break:break-word;
+    }
+    .official-report th, .official-report .label-cell { background:#f2f2f2; font-weight:bold; }
+    .official-heading { text-align:center; font-size:19px; font-weight:800; margin:0 0 5mm; }
+    .official-report .dotted-header { font-weight:bold; letter-spacing:1px; }
+    .official-report .notes-cell { height:62px; text-align:right; vertical-align:top; padding:8px 10px; }
+    .official-report .total-box { font-size:15px; font-weight:800; }
+    .official-report .report-days-value { font-weight:800; font-size:15px; }
+    .official-report .report-travel-label { background:#f2f2f2; font-weight:bold; font-size:13px; }
+    .official-report .report-travel-value { font-weight:800; font-size:14px; }
+    .official-report .official-signatures { display:flex; justify-content:space-between; margin-top:34px; padding:0 36px; font-size:14px; font-weight:bold; }
+    .official-report .official-signature { width:40%; text-align:right; border:0; padding:0; }
+    .official-report .official-signature-line { margin-top:36px; min-height:12mm; }
+
+    .report-modal { display:none; position:fixed; inset:0; z-index:100; background:rgba(0,0,0,.58); padding:18px; overflow:auto; direction:rtl; }
+    .report-modal.show { display:flex; align-items:flex-start; justify-content:center; }
+    .report-modal-card { width:min(850px,100%); margin:auto; background:#fff; color:#17352f; border-radius:18px; padding:22px; box-shadow:0 20px 60px #0004; }
+    .report-modal-card h2 { margin:0 0 6px; font-size:22px; }
+    .report-modal-help { margin:0 0 18px; color:#66736e; font-size:13px; }
+    .report-form-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .report-form-field { display:flex; flex-direction:column; gap:6px; font-size:13px; font-weight:700; }
+    .report-form-field input,.report-form-field select { min-width:0; width:100%; height:42px; border:1px solid #d8e1dc; border-radius:9px; padding:8px 10px; background:#fff; color:#17352f; }
+    .report-modal-subtitle { margin:20px 0 10px; font-size:16px; }
+    .exclusion-editor { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:8px; align-items:center; margin-bottom:8px; }
+    .exclusion-editor input { min-width:0; width:100%; height:39px; border:1px solid #d8e1dc; border-radius:8px; padding:6px 9px; }
+    .exclusion-editor strong { font-size:13px; }
+    .report-modal-actions { display:flex; justify-content:flex-end; gap:9px; margin-top:20px; }
+    .report-modal-actions button { min-height:44px; }
+    @media print {
+      @page { size:A4; margin:0; }
+      body { background:#fff!important; padding:0!important; margin:0!important; }
+      .shell,.mobile-nav,.toast,.report-modal { display:none!important; }
+      .official-report { display:block!important; }
+      .official-sheet { width:210mm; min-height:297mm; padding:12mm 12mm 14mm; margin:0; box-shadow:none; }
+      .official-report th,.official-report .label-cell,.official-report .report-travel-label { background:#f2f2f2!important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    }
+    .toast { position:fixed; z-index:20; bottom:calc(94px + env(safe-area-inset-bottom)); left:50%; transform:translate(-50%,14px); opacity:0; pointer-events:none; color:#fff; background:#17352f; padding:12px 18px; border-radius:12px; box-shadow:var(--shadow); font-size:13px; transition:.25s; }
+    .toast.show { transform:translate(-50%,0); opacity:1; }
+    .mobile-nav { display:none; }
+    .loader { position:fixed; z-index:30; inset:0; display:grid; place-items:center; background:var(--bg); transition:opacity .25s,visibility .25s; }
+    .loader.done { opacity:0; visibility:hidden; pointer-events:none; }
+    .loader-mark { width:42px; height:42px; border:3px solid var(--line); border-top-color:var(--green-2); border-radius:50%; animation:spin .7s linear infinite; }
+    @keyframes spin { to {transform:rotate(360deg)} }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    button:focus-visible,select:focus-visible,input:focus-visible { outline:3px solid color-mix(in srgb,var(--green-2) 45%, transparent); outline-offset:2px; }
+    @media (max-width:850px) {
+      .calculator-grid { grid-template-columns:1fr; }
+      .result-column { order:2; }
+    }
+    @media (max-width:600px) {
+      body { padding-bottom:calc(158px + env(safe-area-inset-bottom)); }
+      .shell { width:min(100% - 24px, 520px); }
+      .topbar { padding:17px 0 15px; }
+      .brand-mark { width:43px; height:43px; border-radius:14px; }
+      .brand h1 { font-size:19px; }
+      .brand p { font-size:11px; }
+      .icon-button { width:43px; height:43px; }
+      .tabs { display:none; }
+      .intro { margin:4px 0 15px; }
+      h2 { font-size:22px; }
+      .subcopy { font-size:13px; }
+      .calculator-grid { gap:14px; }
+      .form-card { padding:17px; }
+      .date-block { padding:12px; }
+      .date-selects { gap:6px; }
+      .date-selects select { padding:0 5px; font-size:14px; }
+      .salary-years { grid-template-columns:1fr; gap:0; }
+      .salary-years .year-field:not(:first-child) { margin-top:0; }
+      .form-actions { position:fixed; z-index:8; inset-inline:12px; bottom:calc(67px + env(safe-area-inset-bottom)); margin:0; padding:8px; background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); backdrop-filter:blur(14px); }
+      .form-actions .primary { flex:1; }
+      .result-card { padding:20px; }
+      .stat-grid { grid-template-columns:repeat(2,1fr); row-gap:12px; }
+      .details-card,.history-card { padding:16px; }
+      .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td { display:block; width:100%; }
+      .table-wrap thead { display:none; }
+      .table-wrap tr { border:1px solid var(--line); border-radius:12px; padding:8px 11px; margin-bottom:9px; background:var(--surface-solid); display:grid; grid-template-columns:1fr 1fr; gap:2px 12px; }
+      .table-wrap tr:last-child { margin-bottom:0; }
+      .table-wrap td { display:flex; align-items:center; justify-content:space-between; border:0; padding:5px 0; gap:5px; font-size:12px; }
+      .table-wrap td:before { content:attr(data-label); color:var(--muted); font-size:11px; }
+      .table-wrap td:last-child { grid-column:1/-1; border-top:1px dashed var(--line); margin-top:3px; padding-top:8px; }
+      .progress-head { align-items:flex-start; flex-direction:column; }
+      .result-tools button { flex:1 1 43%; }
+      .converter-card { padding:17px; }
+      .converter-grid { grid-template-columns:1fr; gap:12px; }
+      .convert-arrow { display:block; transform:rotate(90deg); height:4px; }
+      .mobile-nav { position:fixed; z-index:10; bottom:0; inset-inline:0; display:grid; grid-template-columns:repeat(2,1fr); padding:7px 10px calc(7px + env(safe-area-inset-bottom)); background:var(--surface); border-top:1px solid var(--line); backdrop-filter:blur(16px); }
+      .mobile-nav button { border:0; background:none; color:var(--muted); min-height:52px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:10px; font-weight:700; cursor:pointer; }
+      .mobile-nav button[aria-current="page"] { color:var(--green-2); }
+      .mobile-nav svg { width:19px; height:19px; }
+      .toast { bottom:calc(150px + env(safe-area-inset-bottom)); white-space:nowrap; }
+    }
+    @media (max-width:360px) {
+      .shell { width:calc(100% - 18px); }
+      .brand { gap:9px; }
+      .brand p { display:none; }
+      .top-actions { gap:5px; }
+      .date-block-head { align-items:flex-start; }
+      .segmented button { padding:0 7px; }
+      .stat-grid { gap:8px; }
+      .total { font-size:34px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+    }
+    @media print {
+      :root { color-scheme:light; --bg:#fff; --surface:#fff; --surface-solid:#fff; --surface-soft:#f6f8f6; --ink:#17352f; --muted:#56645f; --line:#ddd; }
+      body { background:#fff; padding:0; font-size:12px; }
+      .shell { width:100%; max-width:none; }
+      .topbar { padding:0 0 12px; }
+      .tabs,.mobile-nav,.top-actions,.form-actions,.result-tools,.history-card,.form-card,.loader,.toast { display:none!important; }
+      .calculator-grid { display:none!important; }
+      .intro,.result-column { display:none!important; }
+      .view { display:none!important; }
+      .view[hidden] { display:none!important; }
+      .official-report { display:block!important; }
+      @page { size:A4; margin:8mm; }
+    }
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" class="sr-only" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-calc" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 8V5a2 2 0 0 0-2-2H5a3 3 0 0 0 0 6h15v11H5a3 3 0 0 1-3-3V6"/><path d="M20 12h-4a2 2 0 0 0 0 4h4z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.7 6.8-4.4m-6.8 7 6.8 4.1"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h.01"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.5 17.4A2 2 0 0 0 4.2 20h15.6a2 2 0 0 0 1.7-2.6L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4m0 4h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m7 21 10.5-10.5a2.1 2.1 0 0 0 0-3L14.5 3.5a2.1 2.1 0 0 0-3 0L2.8 12.2a2.1 2.1 0 0 0 0 3L8 20.5H21M6 9l9 9"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  </svg>
+  <div class="loader" id="loader" aria-label="جارٍ تجهيز الحاسبة"><div class="loader-mark"></div></div>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark"><svg aria-label="شعار حاسبة الابتعاث"><use href="#i-calc"></use></svg></div>
+        <div><h1>حاسبة الابتعاث</h1><p>احسب مستحقاتك التدريبية بكل وضوح</p></div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-button" id="themeToggle" aria-label="تبديل الوضع الفاتح والداكن" title="تبديل المظهر"><svg><use href="#i-moon"></use></svg></button>
+      </div>
+    </header>
+    <nav class="tabs" aria-label="التنقل الرئيسي">
+      <button class="tab-button" data-view="calculator" aria-selected="true"><svg><use href="#i-calc"></use></svg>حاسبة الابتعاث</button>
+      <button class="tab-button" data-view="converter" aria-selected="false"><svg><use href="#i-swap"></use></svg>محوّل التاريخ</button>
+    </nav>
+    <main>
+      <section class="view" id="view-calculator">
+        <div class="intro"><p class="eyebrow">حساب سريع وشفاف</p><h2>مستحقات دورة الابتعاث</h2><p class="subcopy">أدخل الراتب وتواريخ الدورة لعرض تقدير المستحقات حسب شرائح الابتعاث.</p></div>
+        <div class="calculator-grid">
+          <form class="card form-card" id="calcForm" novalidate>
+            <h3 class="card-heading"><span class="heading-icon"><svg><use href="#i-wallet"></use></svg></span>بيانات الدورة والراتب</h3>
+            <div class="field">
+              <label class="field-label" for="salary">الراتب الأساسي <small id="primaryYearLabel"></small></label>
+              <div class="salary-wrap"><input class="salary-input" id="salary" type="text" inputmode="decimal" autocomplete="off" placeholder="مثال: 10,000" aria-label="الراتب الأساسي للسنة الأولى"><span class="currency"><svg><use href="#i-wallet"></use></svg>ريال</span></div>
+            </div>
+            <div class="date-block" data-date="start">
+              <div class="date-block-head"><div class="date-title"><svg><use href="#i-calendar"></use></svg>بداية الدورة</div><div class="segmented" role="group" aria-label="تقويم تاريخ البداية"><button type="button" data-calendar="hijri" aria-pressed="false">هجري</button><button type="button" data-calendar="gregorian" aria-pressed="true">ميلادي</button></div></div>
+              <div class="date-selects"><select aria-label="يوم بداية الدورة"></select><select aria-label="شهر بداية الدورة"></select><select aria-label="سنة بداية الدورة"></select></div>
+              <p class="date-equivalent" aria-live="polite"></p>
+            </div>
+            <div class="date-block" data-date="end">
+              <div class="date-block-head"><div class="date-title"><svg><use href="#i-calendar"></use></svg>نهاية الدورة</div><div class="segmented" role="group" aria-label="تقويم تاريخ النهاية"><button type="button" data-calendar="hijri" aria-pressed="false">هجري</button><button type="button" data-calendar="gregorian" aria-pressed="true">ميلادي</button></div></div>
+              <div class="date-selects"><select aria-label="يوم نهاية الدورة"></select><select aria-label="شهر نهاية الدورة"></select><select aria-label="سنة نهاية الدورة"></select></div>
+              <p class="date-equivalent" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="travelDays">مسافة الطريق <small>أيام تُضاف إلى مدة الدورة</small></label>
+              <input class="salary-input" id="travelDays" type="number" inputmode="numeric" min="0" step="1" value="0" placeholder="0" aria-label="عدد أيام مسافة الطريق" style="padding-inline:14px;direction:ltr;text-align:right">
+            </div>
+            <div class="field">
+              <label class="field-label" for="totalCourseDays">عدد أيام كامل الدورة <small>يشمل مسافة الطريق</small></label>
+              <input class="salary-input" id="totalCourseDays" type="number" readonly placeholder="يُحسب تلقائياً" aria-label="إجمالي أيام الدورة مع أيام الطريق" style="padding-inline:14px;direction:ltr;text-align:right;background:var(--green-soft);font-weight:800">
+            </div>
+            <div class="salary-years" id="salaryYears"></div>
+            <label class="check-row"><input id="includeEndpoints" type="checkbox" checked><span>احتساب يوم البداية ويوم النهاية</span></label>
+            <div class="form-error" id="formError" role="alert"><svg><use href="#i-alert"></use></svg><span></span></div>
+            <div class="form-actions">
+              <button class="primary" type="submit"><svg><use href="#i-calc"></use></svg>احسب المستحقات</button>
+              <button class="secondary" type="button" id="clearButton"><svg><use href="#i-eraser"></use></svg>مسح</button>
+            </div>
+          </form>
+          <div class="result-column" id="resultColumn" aria-live="polite">
+            <section class="card result-card" id="resultCard" aria-label="إجمالي المستحقات">
+              <div class="result-top"><span class="result-label">إجمالي المستحقات التقديري</span><span class="result-chip">الحسبة بالريال السعودي</span></div>
+              <div class="total"><span id="totalValue">—</span><small>ريال</small></div>
+              <div class="result-caption" id="resultCaption">أكمل البيانات لعرض نتيجة الحسبة</div>
+              <div class="stat-grid">
+                <div class="stat"><strong id="totalDays">—</strong><span>إجمالي الأيام</span></div>
+                <div class="stat"><strong id="durationText">—</strong><span>المدة التقريبية</span></div>
+                <div class="stat"><strong id="highDays">—</strong><span>أيام بنسبة 75%</span></div>
+                <div class="stat"><strong id="lowDays">—</strong><span>أيام بنسبة 37.5%</span></div>
+              </div>
+            </section>
+            <section class="card details-card">
+              <h3 class="section-title"><span class="mini"><svg><use href="#i-clock"></use></svg>تفصيل الشرائح</span></h3>
+              <div class="table-wrap">
+                <table id="segmentsTable">
+                  <thead><tr><th>السنة</th><th>النسبة</th><th>الأيام</th><th>الراتب</th><th>المبلغ</th></tr></thead>
+                  <tbody><tr><td colspan="5" class="empty">ستظهر تفاصيل الشرائح بعد الحساب</td></tr></tbody>
+                </table>
+              </div>
+              <div class="progress-block">
+                <div class="progress-head"><span>توزيع الأيام حسب النسبة</span><span class="progress-legend"><span class="legend-item"><i class="dot"></i>75%</span><span class="legend-item"><i class="dot gold"></i>37.5%</span></span></div>
+                <div class="progress" role="img" aria-label="توزيع أيام الشرائح"><div class="progress-high" id="progressHigh" style="width:0%"></div><div class="progress-low" id="progressLow" style="width:0%"></div></div>
+              </div>
+            </section>
+            <section class="card details-card">
+              <h3 class="section-title"><span class="mini"><svg><use href="#i-book"></use></svg>كيف تم الحساب؟</span></h3>
+              <div class="steps" id="steps"><div class="empty">ستظهر خطوات الحسبة هنا بعد إدخال البيانات.</div></div>
+            </section>
+            <section class="result-tools" aria-label="أدوات النتيجة">
+              <button class="secondary" id="copyButton" type="button"><svg><use href="#i-copy"></use></svg>نسخ النتيجة</button>
+              <button class="secondary" id="shareButton" type="button"><svg><use href="#i-share"></use></svg>مشاركة</button>
+              <button class="secondary" id="printButton" type="button"><svg><use href="#i-print"></use></svg>طباعة / PDF</button>
+            </section>
+            <section class="card history-card">
+              <h3 class="section-title"><span class="mini"><svg><use href="#i-clock"></use></svg>آخر العمليات</span><span style="font-size:11px;color:var(--muted);font-weight:500">داخل هذه الجلسة فقط</span></h3>
+              <div class="history-list" id="historyList"><div class="empty">لا توجد عمليات سابقة.</div></div>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section class="view" id="view-converter" hidden>
+        <div class="intro"><p class="eyebrow">أم القرى</p><h2>محوّل التاريخ</h2><p class="subcopy">حوّل بين التاريخ الهجري والميلادي فوراً مع معرفة يوم الأسبوع.</p></div>
+        <div class="card converter-card">
+          <h3 class="card-heading"><span class="heading-icon"><svg><use href="#i-swap"></use></svg></span>اختر التاريخ المراد تحويله</h3>
+          <div class="date-block" id="converterDate">
+            <div class="date-block-head"><div class="date-title"><svg><use href="#i-calendar"></use></svg>التاريخ</div><div class="segmented" role="group" aria-label="تقويم التاريخ المدخل"><button type="button" data-calendar="hijri" aria-pressed="false">هجري</button><button type="button" data-calendar="gregorian" aria-pressed="true">ميلادي</button></div></div>
+            <div class="date-selects"><select aria-label="اليوم"></select><select aria-label="الشهر"></select><select aria-label="السنة"></select></div>
+          </div>
+          <div class="converter-grid">
+            <div class="convert-output"><span>التاريخ المقابل</span><strong id="convertedDate">—</strong><div class="weekday" id="weekday"></div></div>
+            <div class="convert-output"><span>التاريخ المدخل</span><strong id="enteredDate">—</strong><div class="weekday">يتحدّث تلقائياً مع كل تغيير</div></div>
+          </div>
+          <p class="subcopy" style="font-size:12px;margin-top:16px">التحويل الهجري يعتمد تقويم أم القرى في المتصفحات الداعمة، مع تحويل حسابي احتياطي.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- التقرير الرسمي -->
+  <article class="official-report" id="officialReport" aria-label="نموذج الاستحقاق والاستبعادات">
+    <div class="official-sheet">
+      <div class="official-header">
+        <div class="official-right-lines">
+          <div>المملكة العربية السعودية</div>
+          <div class="dotted-line">................................</div>
+          <div class="dotted-line">................................</div>
+        </div>
+        <div class="official-logo-wrap">
+          <img class="official-logo" src="logo.png" alt="شعار التقرير">
+        </div>
+        <div></div>
+      </div>
+
+      <h2 class="official-heading">نموذج احتساب الاستحقاق والاستبعادات</h2>
+
+      <!-- 1. جدول البيانات الأساسية -->
+      <table>
+        <colgroup>
+          <col style="width:28%">
+          <col style="width:18%">
+          <col style="width:14%">
+          <col style="width:20%">
+          <col style="width:20%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>الاسم</th>
+            <th>الرقم العام</th>
+            <th>الرتبة</th>
+            <th>الوحدة</th>
+            <th>جهة الابتعاث</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td id="reportName"></td>
+            <td id="reportGeneralNo"></td>
+            <td id="reportRank"></td>
+            <td id="reportUnit"></td>
+            <td id="reportSponsor"></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 2. جدول القرار وفترة الابتعاث وعدد الأيام ومسافة الطريق -->
+      <table>
+        <colgroup>
+          <col style="width:20%">
+          <col style="width:64%">
+          <col style="width:16%">
+        </colgroup>
+        <tbody>
+          <tr>
+            <th>رقم القرار</th>
+            <th>فترة الابتعاث</th>
+            <th>عدد الأيام</th>
+          </tr>
+          <tr>
+            <td id="reportDecisionNo"></td>
+            <td id="reportPeriod"></td>
+            <td class="report-days-value" id="reportCourseDays"></td>
+          </tr>
+          <tr>
+            <th>تاريخه</th>
+            <th>الموافق</th>
+            <td class="report-travel-label" id="reportTravelLabel">مسافة الطريق</td>
+          </tr>
+          <tr>
+            <td id="reportDecisionDate"></td>
+            <td id="reportDecisionHijri"></td>
+            <td class="report-travel-value" id="reportTravelDays"></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 3. جدول الاستحقاق -->
+      <table id="reportEntitlementTable">
+        <colgroup>
+          <col style="width:20%">
+          <col style="width:16%">
+          <col style="width:14%">
+          <col style="width:14%">
+          <col style="width:18%">
+          <col style="width:18%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>الاستحقاق</th>
+            <th>الراتب /</th>
+            <th>النسبة</th>
+            <th>عدد الأيام</th>
+            <th>المجموع</th>
+            <th>إجمالي الاستحقاق</th>
+          </tr>
+        </thead>
+        <tbody id="reportSegments"></tbody>
+      </table>
+
+      <!-- 4. جدول الاستبعادات -->
+      <table id="reportExclusionsTable">
+        <colgroup>
+          <col style="width:20%">
+          <col style="width:13.33%">
+          <col style="width:13.33%">
+          <col style="width:13.34%">
+          <col style="width:14%">
+          <col style="width:13%">
+          <col style="width:13%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>الاستبعادات</th>
+            <th>علاوة الخطر</th>
+            <th>يومية الميدان</th>
+            <th>الإعاشة الإضافية</th>
+            <th>المعنوية أو الفنية</th>
+            <th id="reportExtraLabel1" class="dotted-header">..................</th>
+            <th id="reportExtraLabel2" class="dotted-header">..................</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="label-cell">عدد الأيام</td>
+            <td id="reportExDay0"></td>
+            <td id="reportExDay1"></td>
+            <td id="reportExDay2"></td>
+            <td id="reportExDay3"></td>
+            <td id="reportExDay4"></td>
+            <td id="reportExDay5"></td>
+          </tr>
+          <tr>
+            <td class="label-cell">المجموع</td>
+            <td id="reportExAmount0"></td>
+            <td id="reportExAmount1"></td>
+            <td id="reportExAmount2"></td>
+            <td id="reportExAmount3"></td>
+            <td id="reportExAmount4"></td>
+            <td id="reportExAmount5"></td>
+          </tr>
+          <tr>
+            <td class="label-cell">ملاحظات</td>
+            <td colspan="6" class="notes-cell" id="reportExNotes"></td>
+          </tr>
+          <tr>
+            <td colspan="6" class="label-cell" style="text-align:center;font-size:14px">إجمالي الاستبعادات</td>
+            <td class="total-box" id="reportExTotal"></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="official-signatures">
+        <div class="official-signature"><div>المحاسب:</div><div class="official-signature-line"></div></div>
+        <div class="official-signature"><div>المدقق:</div><div class="official-signature-line"></div></div>
+      </div>
+    </div>
+  </article>
+
+  <div class="report-modal" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="report-modal-card">
+      <h2 id="reportModalTitle">بيانات نموذج الطباعة</h2>
+      <p class="report-modal-help">أدخل البيانات غير الموجودة في الصفحة الرئيسية. ستظهر في التقرير قبل الطباعة، ويمكن ترك أي حقل غير مطلوب فارغاً.</p>
+      <div class="report-form-grid">
+        <label class="report-form-field">الاسم<input id="metaName" type="text"></label>
+        <label class="report-form-field">الرقم العام<input id="metaGeneralNo" type="text"></label>
+        <label class="report-form-field">الرتبة<input id="metaRank" type="text"></label>
+        <label class="report-form-field">الوحدة<input id="metaUnit" type="text"></label>
+        <label class="report-form-field">جهة الابتعاث<input id="metaSponsor" type="text"></label>
+        <label class="report-form-field">رقم القرار<input id="metaDecisionNo" type="text"></label>
+        <label class="report-form-field">نوع تاريخ القرار<select id="metaDecisionCalendar"><option value="gregorian" selected>ميلادي</option><option value="hijri">هجري</option></select></label>
+        <label class="report-form-field">تاريخ القرار<input id="metaDecisionDate" type="text" inputmode="numeric" autocomplete="off" placeholder="يوم / شهر / سنة"></label>
+        <label class="report-form-field">مسمى مسافة الطريق في التقرير<input id="metaTravelLabel" type="text" value="مسافة الطريق"></label>
+        <label class="report-form-field">ملاحظات الاستبعادات<input id="metaExNotes" type="text"></label>
+      </div>
+      <h3 class="report-modal-subtitle">بيانات الاستبعادات — اترك غير المستخدم فارغاً</h3>
+      <div class="exclusion-editor"><strong>البند</strong><strong>عدد الأيام</strong><strong>المجموع (ريال)</strong></div>
+      <div id="exclusionInputs"></div>
+      <div class="report-form-grid" style="margin-top:12px">
+        <label class="report-form-field">اسم البند الإضافي الأول<input id="metaExtraLabel1" type="text"></label>
+        <label class="report-form-field">اسم البند الإضافي الثاني<input id="metaExtraLabel2" type="text"></label>
+      </div>
+      <div class="report-modal-actions">
+        <button class="secondary" type="button" id="cancelReportButton">إلغاء</button>
+        <button class="primary" type="button" id="confirmReportButton">اعتماد البيانات والطباعة</button>
+      </div>
+    </div>
+  </div>
+  <nav class="mobile-nav" aria-label="التنقل السفلي">
+    <button data-view="calculator" aria-current="page"><svg><use href="#i-calc"></use></svg><span>الحاسبة</span></button>
+    <button data-view="converter"><svg><use href="#i-swap"></use></svg><span>تحويل التاريخ</span></button>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    "use strict";
+    const MONTHS_G = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+    const MONTHS_H = ["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+    const WEEKDAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+    const state = { dates:{start:{calendar:"gregorian",date:null},end:{calendar:"gregorian",date:null}}, converter:{calendar:"gregorian",date:null}, salaries:{}, history:[], result:null };
+    const intlHijri = (() => {
+      try {
+        const formatter = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", {year:"numeric",month:"numeric",day:"numeric",timeZone:"UTC"});
+        formatter.format(new Date(Date.UTC(2026,0,1)));
+        return formatter;
+      } catch (_) { return null; }
+    })();
+    const icon = (id) => '<svg aria-hidden="true"><use href="#i-' + id + '"></use></svg>';
+    const toLatin = (value) => String(value).replace(/[٠-٩۰-۹]/g, ch => "٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹".indexOf(ch) < 10 ? String("٠١٢٣٤٥٦٧٨٩".indexOf(ch)) : String("۰۱۲۳۴۵۶۷۸۹".indexOf(ch)));
+    const formatNumber = (n, digits=0) => new Intl.NumberFormat("en-US", {minimumFractionDigits:digits,maximumFractionDigits:digits}).format(n);
+    const formatMoney = (n) => formatNumber(n,2) + " ريال";
+    const safeDate = (y,m,d) => new Date(Date.UTC(y,m-1,d,12));
+    const datePartsG = date => ({year:date.getUTCFullYear(),month:date.getUTCMonth()+1,day:date.getUTCDate()});
+    const isValidG = (y,m,d) => Number.isInteger(y)&&Number.isInteger(m)&&Number.isInteger(d)&&m>=1&&m<=12&&d>=1&&d<=new Date(Date.UTC(y,m,0)).getUTCDate();
+    function islamicToJd(year, month, day) {
+      return day + Math.ceil(29.5*(month-1)) + (year-1)*354 + Math.floor((3+11*year)/30) + 1948439.5 - 1;
+    }
+    function jdToGregorian(jd) {
+      const date = new Date((jd - 2440587.5) * 86400000);
+      return safeDate(date.getUTCFullYear(),date.getUTCMonth()+1,date.getUTCDate());
+    }
+    function gregorianToJd(date) {
+      const p=datePartsG(date), a=Math.floor((14-p.month)/12), y=p.year+4800-a, m=p.month+12*a-3;
+      return p.day+Math.floor((153*m+2)/5)+365*y+Math.floor(y/4)-Math.floor(y/100)+Math.floor(y/400)-32045;
+    }
+    function fallbackGToH(date) {
+      const jd=Math.floor(gregorianToJd(date)+0.5);
+      const year=Math.floor((30*(jd-1948439)+10646)/10631);
+      let month=Math.min(12,Math.ceil((jd-(29+islamicToJd(year,1,1)))/29.5)+1);
+      month=Math.max(1,month);
+      while(month>1 && islamicToJd(year,month,1)>jd) month--;
+      const day=jd-Math.floor(islamicToJd(year,month,1))+1;
+      return {year,month,day};
+    }
+    function fallbackHToG(year,month,day) { return jdToGregorian(Math.floor(islamicToJd(year,month,day)+0.5)); }
+    function gregorianToHijri(date) {
+      if (intlHijri) {
+        const parts=Object.fromEntries(intlHijri.formatToParts(date).filter(p=>p.type!=="literal").map(p=>[p.type,Number(p.value)]));
+        if (parts.year && parts.month && parts.day) return {year:parts.year,month:parts.month,day:parts.day};
+      }
+      return fallbackGToH(date);
+    }
+    function hijriToGregorian(year,month,day) {
+      if (!Number.isInteger(year)||!Number.isInteger(month)||!Number.isInteger(day)||month<1||month>12||day<1||day>30) return null;
+      if (!intlHijri) {
+        const date=fallbackHToG(year,month,day), h=fallbackGToH(date);
+        return h.year===year&&h.month===month&&h.day===day ? date : null;
+      }
+      const estimate=fallbackHToG(year,month,1);
+      const mid=Date.UTC(estimate.getUTCFullYear(),estimate.getUTCMonth(),estimate.getUTCDate());
+      for(let offset=-10;offset<=10;offset++){
+        const candidate=new Date(mid+offset*86400000);
+        const h=gregorianToHijri(candidate);
+        if(h.year===year&&h.month===month&&h.day===day) return candidate;
+      }
+      return null;
+    }
+    function calendarParts(date,calendar) { return calendar==="hijri" ? gregorianToHijri(date) : datePartsG(date); }
+    function calendarDate(y,m,d,calendar) {
+      if(calendar==="hijri") return hijriToGregorian(y,m,d);
+      return isValidG(y,m,d) ? safeDate(y,m,d) : null;
+    }
+    function fmtDate(date,calendar,withEra=true) {
+      const p=calendarParts(date,calendar);
+      return calendar==="hijri"
+        ? p.day+" "+MONTHS_H[p.month-1]+" "+p.year+(withEra?"هـ":"")
+        : p.day+" "+MONTHS_G[p.month-1]+" "+p.year+(withEra?"م":"");
+    }
+    function addDays(date,days) { return new Date(date.getTime()+days*86400000); }
+    function formatSalaryTyping(input) {
+      const cursor=input.selectionStart===null?input.value.length:input.selectionStart;
+      const before=toLatin(input.value.slice(0,cursor)).replace(/[,\s٬]/g,"").replace(/[٫]/g,".");
+      const targetChars=before.length;
+      let raw=toLatin(input.value).replace(/[,\s٬]/g,"").replace(/[٫]/g,".").replace(/[^\d.]/g,"");
+      const dot=raw.indexOf(".");
+      if(dot!==-1)raw=raw.slice(0,dot+1)+raw.slice(dot+1).replace(/\./g,"");
+      const pieces=raw.split("."), grouped=pieces[0].replace(/\B(?=(\d{3})+(?!\d))/g,",");
+      const formatted=pieces.length>1?grouped+"."+pieces[1]:grouped;
+      input.value=formatted;
+      let seen=0,newCursor=formatted.length;
+      if(targetChars===0)newCursor=0;
+      else for(let i=0;i<formatted.length;i++){if(formatted[i]!==","){seen++;if(seen>=targetChars){newCursor=i+1;break;}}}
+      try{input.setSelectionRange(newCursor,newCursor);}catch(_){}
+    }
+    function setError(message) {
+      const box=document.getElementById("formError");
+      box.querySelector("span").textContent=message;
+      box.classList.toggle("show",Boolean(message));
+    }
+    function showToast(message) {
+      const toast=document.getElementById("toast"); toast.textContent=message; toast.classList.add("show");
+      clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>toast.classList.remove("show"),2400);
+    }
+    function fillDateBlock(block,date,calendar) {
+      const selects=block.querySelectorAll("select"), parts=calendarParts(date,calendar);
+      const [daySelect,monthSelect,yearSelect]=selects;
+      const minYear=calendar==="hijri"?1300:1900, maxYear=calendar==="hijri"?1550:2100;
+      daySelect.innerHTML=""; monthSelect.innerHTML=""; yearSelect.innerHTML="";
+      for(let d=1;d<=(calendar==="hijri"?30:31);d++) daySelect.add(new Option(String(d),String(d)));
+      const months=calendar==="hijri"?MONTHS_H:MONTHS_G;
+      months.forEach((name,i)=>monthSelect.add(new Option(name,String(i+1))));
+      for(let y=minYear;y<=maxYear;y++) yearSelect.add(new Option(String(y),String(y)));
+      daySelect.value=String(parts.day); monthSelect.value=String(parts.month); yearSelect.value=String(parts.year);
+      block.dataset.ready="true";
+    }
+    function readDateBlock(block,calendar) {
+      const [d,m,y]=Array.from(block.querySelectorAll("select")).map(el=>Number(el.value));
+      if(!d||!m||!y) return null;
+      return calendarDate(y,m,d,calendar);
+    }
+    function updateDateBlock(key) {
+      const block=document.querySelector('[data-date="'+key+'"]'), data=state.dates[key];
+      const next=readDateBlock(block,data.calendar);
+      const equivalent=block.querySelector(".date-equivalent");
+      if(!next) {
+        equivalent.textContent="التاريخ غير صالح في هذا الشهر.";
+        setError("تاريخ "+(key==="start"?"البداية":"النهاية")+" غير صالح؛ تحقق من اليوم والشهر والسنة.");
+        data.date=null; updateTotalDaysField(); return;
+      }
+      data.date=next;
+      equivalent.textContent="يقابل "+fmtDate(next,data.calendar==="hijri"?"gregorian":"hijri");
+      setError("");
+      refreshSalaryFields();
+      updateTotalDaysField();
+      attemptLiveCalculation();
+    }
+    function setDateCalendar(key,calendar) {
+      const block=document.querySelector('[data-date="'+key+'"]'), data=state.dates[key];
+      if(data.calendar===calendar)return;
+      data.calendar=calendar;
+      block.querySelectorAll("[data-calendar]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.calendar===calendar)));
+      fillDateBlock(block,data.date,calendar);
+      updateDateBlock(key);
+    }
+    function monthPosition(date) { const p=datePartsG(date); return (p.month-1)*30+Math.min(p.day,30)-1; }
+    function toDays360(start,end,includeEndpoints=true) {
+      const a=datePartsG(start),b=datePartsG(end);
+      return (b.year-a.year)*360+(b.month-a.month)*30+(Math.min(b.day,30)-Math.min(a.day,30))+(includeEndpoints?1:0);
+    }
+    function splitByYear(start,totalDays) {
+      const result=[]; let year=datePartsG(start).year, offset=monthPosition(start), remaining=totalDays;
+      while(remaining>0){
+        const days=Math.min(remaining,360-offset);
+        result.push({year,days});
+        remaining-=days; year++; offset=0;
+      }
+      return result;
+    }
+    function buildSegments(start,totalDays) {
+      const years=splitByYear(start,totalDays), segments=[]; let courseDay=0;
+      years.forEach(part=>{
+        let remaining=part.days;
+        while(remaining>0){
+          const high=Math.max(0,90-courseDay), days=Math.min(remaining,high||remaining);
+          const rate=courseDay<90?.75:.375;
+          segments.push({year:part.year,rate,days});
+          remaining-=days; courseDay+=days;
+        }
+      });
+      return segments;
+    }
+    function parseMoney(value) {
+      const cleaned=toLatin(value).replace(/[,\s٬]/g,"").replace(/[٫]/g,".");
+      if(!cleaned) return null;
+      const n=Number(cleaned);
+      return Number.isFinite(n)&&n>=0?n:null;
+    }
+    function parseTravelDays() {
+      const value=toLatin(document.getElementById("travelDays").value).trim();
+      if(value==="")return 0;
+      const days=Number(value);
+      return Number.isInteger(days)&&days>=0?days:null;
+    }
+    function updateTotalDaysField() {
+      const field=document.getElementById("totalCourseDays");
+      const start=state.dates.start.date,end=state.dates.end.date,travelDays=parseTravelDays();
+      if(!start||!end||end<start||travelDays===null){field.value="";return;}
+      field.value=String(Math.max(0,toDays360(start,end,document.getElementById("includeEndpoints").checked)+travelDays));
+    }
+    function yearList() {
+      const s=state.dates.start.date,e=state.dates.end.date;
+      const travelDays=parseTravelDays();
+      if(!s||!e||e<s||travelDays===null)return [];
+      const days=toDays360(s,e,document.getElementById("includeEndpoints").checked)+travelDays;
+      return splitByYear(s,days).map(part=>part.year);
+    }
+    function refreshSalaryFields() {
+      const years=yearList(), wrapper=document.getElementById("salaryYears");
+      const salary=document.getElementById("salary"), firstLabel=document.getElementById("primaryYearLabel");
+      firstLabel.textContent=years.length?("— "+years[0]):"";
+      wrapper.innerHTML="";
+      years.slice(1).forEach(year=>{
+        if(!(year in state.salaries))state.salaries[year]="";
+        const field=document.createElement("div"); field.className="field year-field";
+        field.innerHTML='<label class="field-label" for="salary-'+year+'">راتب السنة '+year+'</label><div class="salary-wrap"><input class="salary-input extra-salary" id="salary-'+year+'" type="text" inputmode="decimal" autocomplete="off" placeholder="أدخل الراتب" data-year="'+year+'"><span class="currency"><svg aria-hidden="true"><use href="#i-wallet"></use></svg>ريال</span></div>';
+        const input=field.querySelector("input"); input.value=state.salaries[year]||"";
+        input.addEventListener("input",()=>{formatSalaryTyping(input);state.salaries[year]=input.value;attemptLiveCalculation();});
+        input.addEventListener("blur",()=>formatSalaryField(input));
+        wrapper.appendChild(field);
+      });
+      salary.setAttribute("aria-label",years.length?("الراتب الأساسي للسنة "+years[0]):"الراتب الأساسي");
+    }
+    function formatSalaryField(input) {
+      const value=parseMoney(input.value);
+      if(value!==null)input.value=formatNumber(value,value%1?2:0);
+    }
+    function currentSalaries(years) {
+      const values={};
+      if(!years.length)return values;
+      values[years[0]]=parseMoney(document.getElementById("salary").value);
+      years.slice(1).forEach(y=>values[y]=parseMoney(state.salaries[y]||""));
+      return values;
+    }
+    function buildResult(start,end,include) {
+      if(!start||!end)return {error:"أكمل تاريخ بداية الدورة ونهايتها."};
+      if(end<start)return {error:"تاريخ نهاية الدورة يجب أن يكون في نفس يوم البداية أو بعده."};
+      const travelDays=parseTravelDays();
+      if(travelDays===null)return {error:"أدخل مسافة الطريق كعدد صحيح من الأيام، ولا تستخدم قيمة سالبة."};
+      const days=toDays360(start,end,include)+travelDays;
+      if(days<=0)return {error:"مدة الدورة الناتجة صفر أو أقل؛ فعّل احتساب يوم البداية والنهاية أو راجع التواريخ."};
+      const years=yearList(), salaries=currentSalaries(years);
+      if(Object.values(salaries).some(v=>v===null||v===undefined))return {error:"أدخل راتباً صالحاً لكل سنة من سنوات الدورة (يمكن أن يكون صفراً)."};
+      const segments=buildSegments(start,days).map(seg=>({...seg,salary:salaries[seg.year],amount:seg.days*(salaries[seg.year]/30)*seg.rate}));
+      const total=segments.reduce((sum,s)=>sum+s.amount,0);
+      const highDays=segments.filter(s=>s.rate===.75).reduce((sum,s)=>sum+s.days,0);
+      const lowDays=days-highDays;
+      return {days,travelDays,segments,total,highDays,lowDays,years,salaries};
+    }
+    function durationLabel(days) {
+      const months=Math.floor(days/30),rest=days%30;
+      if(months&&rest)return months+" "+(months===1?"شهر":"أشهر")+" و"+dayCountLabel(rest);
+      if(months)return months+" "+(months===1?"شهر":"أشهر");
+      return dayCountLabel(days);
+    }
+    function dayCountLabel(days) {
+      const noun=days===1?"يوم":days===2?"يومان":days>=3&&days<=10?"أيام":"يوماً";
+      return formatNumber(days)+" "+noun;
+    }
+    function renderResult(result,record=true) {
+      state.result=result;
+      const totalValue=document.getElementById("totalValue"), from=Number(totalValue.dataset.value||0), to=result.total;
+      totalValue.dataset.value=String(to);
+      const duration=500, start=performance.now();
+      function tick(now){const progress=Math.min(1,(now-start)/duration), eased=1-Math.pow(1-progress,3); totalValue.textContent=formatNumber(from+(to-from)*eased,2); if(progress<1)requestAnimationFrame(tick);}
+      requestAnimationFrame(tick);
+      document.getElementById("totalDays").textContent=formatNumber(result.days);
+      document.getElementById("durationText").textContent=durationLabel(result.days);
+      document.getElementById("highDays").textContent=formatNumber(result.highDays);
+      document.getElementById("lowDays").textContent=formatNumber(result.lowDays);
+      document.getElementById("resultCaption").textContent=result.travelDays
+        ? "إجمالي تقديري يشمل "+dayCountLabel(result.travelDays)+" لمسافة الطريق."
+        : "إجمالي تقديري وفق نظام 30 يوماً وشرائح النسبة المحددة.";
+      const tbody=document.querySelector("#segmentsTable tbody"); tbody.innerHTML="";
+      result.segments.forEach(seg=>{
+        const tr=document.createElement("tr");
+        const cells=[["السنة",seg.year],["النسبة",'<span class="rate-badge '+(seg.rate<.5?"low":"")+'">'+(seg.rate*100)+"%</span>"],["الأيام",formatNumber(seg.days)],["الراتب",formatNumber(seg.salary,2)],["المبلغ",'<span class="money-cell">'+formatMoney(seg.amount)+"</span>"]];
+        cells.forEach(([label,value])=>{const td=document.createElement("td");td.dataset.label=label;if(typeof value==="string"&&value.indexOf("<")>=0)td.innerHTML=value;else td.textContent=value;tr.appendChild(td);});
+        tbody.appendChild(tr);
+      });
+      const highPct=result.days?result.highDays/result.days*100:0;
+      document.getElementById("progressHigh").style.width=highPct+"%";
+      document.getElementById("progressLow").style.width=(100-highPct)+"%";
+      document.querySelector(".progress").setAttribute("aria-label",result.highDays+" يوماً بنسبة 75% و"+result.lowDays+" يوماً بنسبة 37.5%");
+      const steps=document.getElementById("steps");steps.innerHTML="";
+      result.segments.forEach(seg=>{
+        const div=document.createElement("div");div.className="step";
+        div.innerHTML='<span class="step-icon">'+icon("check")+'</span><span><strong>'+formatNumber(seg.salary,2)+' × '+(seg.rate*100)+'% ÷ 30 × '+formatNumber(seg.days)+' يوم</strong> = '+formatMoney(seg.amount)+' <span style="color:var(--muted)">— السنة '+seg.year+'</span></span>';
+        steps.appendChild(div);
+      });
+      const sum=document.createElement("div");sum.className="step";sum.innerHTML='<span class="step-icon">'+icon("wallet")+'</span><span><strong>الإجمالي:</strong> '+result.segments.map(s=>formatNumber(s.amount,2)).join(" + ")+' = <strong>'+formatMoney(result.total)+'</strong></span>';steps.appendChild(sum);
+      if(record){state.history.unshift({total:result.total,days:result.days,start:fmtDate(state.dates.start.date,state.dates.start.calendar),end:fmtDate(state.dates.end.date,state.dates.end.calendar)});state.history=state.history.slice(0,5);renderHistory();}
+    }
+    function renderHistory() {
+      const list=document.getElementById("historyList"); list.innerHTML="";
+      if(!state.history.length){list.innerHTML='<div class="empty">لا توجد عمليات سابقة.</div>';return;}
+      state.history.forEach(item=>{const row=document.createElement("div");row.className="history-item";row.innerHTML="<div><strong>"+formatMoney(item.total)+"</strong><span>"+item.start+" — "+item.end+"</span></div><span>"+formatNumber(item.days)+" يوم</span>";list.appendChild(row);});
+    }
+    function attemptLiveCalculation() {
+      const start=state.dates.start.date,end=state.dates.end.date;
+      if(!start||!end)return;
+      if(end<start){setError("تاريخ نهاية الدورة يجب أن يكون في نفس يوم البداية أو بعده.");return;}
+      setError("");
+      const travelDays=parseTravelDays();
+      if(travelDays===null)return;
+      const years=yearList(),salaries=currentSalaries(years);
+      if(!years.length||Object.values(salaries).some(v=>v===null||v===undefined))return;
+      const result=buildResult(start,end,document.getElementById("includeEndpoints").checked);
+      if(!result.error){setError("");renderResult(result,false);}
+    }
+    function calculate(e) {
+      if(e)e.preventDefault();
+      const result=buildResult(state.dates.start.date,state.dates.end.date,document.getElementById("includeEndpoints").checked);
+      if(result.error){setError(result.error);return;}
+      setError("");renderResult(result,true);
+      if(window.matchMedia("(max-width: 600px)").matches)document.getElementById("resultCard").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+    function changeCalendar(block,calendar,setter) {
+      if(setter.calendar===calendar)return;
+      setter.calendar=calendar;
+      block.querySelectorAll("[data-calendar]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.calendar===calendar)));
+      fillDateBlock(block,setter.date,calendar);
+      if(block.id==="converterDate")updateConverter();
+      else updateDateBlock(block.dataset.date);
+    }
+    function updateConverter() {
+      const block=document.getElementById("converterDate"),date=readDateBlock(block,state.converter.calendar);
+      if(!date){document.getElementById("convertedDate").textContent="تاريخ غير صالح";document.getElementById("weekday").textContent="";return;}
+      state.converter.date=date;
+      const opposite=state.converter.calendar==="hijri"?"gregorian":"hijri";
+      document.getElementById("convertedDate").textContent=fmtDate(date,opposite);
+      document.getElementById("enteredDate").textContent=fmtDate(date,state.converter.calendar);
+      document.getElementById("weekday").textContent="يوم "+WEEKDAYS[date.getUTCDay()];
+    }
+    function setView(view) {
+      document.querySelectorAll(".view").forEach(el=>el.hidden=el.id!=="view-"+view);
+      document.querySelectorAll(".tab-button").forEach(el=>el.setAttribute("aria-selected",String(el.dataset.view===view)));
+      document.querySelectorAll(".mobile-nav button").forEach(el=>{if(el.dataset.view===view)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");});
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+    function resetCalculator() {
+      document.getElementById("salary").value="";state.salaries={};document.getElementById("travelDays").value="0";
+      const today=new Date(),start=safeDate(today.getFullYear(),today.getMonth()+1,today.getDate()),end=addDays(start,119);
+      state.dates.start.date=start;state.dates.end.date=end;
+      ["start","end"].forEach(key=>{const block=document.querySelector('[data-date="'+key+'"]');fillDateBlock(block,state.dates[key].date,state.dates[key].calendar);block.querySelector(".date-equivalent").textContent="يقابل "+fmtDate(state.dates[key].date,"hijri");});
+      refreshSalaryFields();document.getElementById("includeEndpoints").checked=true;setError("");
+      updateTotalDaysField();
+      document.getElementById("totalValue").textContent="—";document.getElementById("totalValue").dataset.value="0";
+      ["totalDays","durationText","highDays","lowDays"].forEach(id=>document.getElementById(id).textContent="—");
+      document.getElementById("resultCaption").textContent="أكمل البيانات لعرض نتيجة الحسبة";
+      document.querySelector("#segmentsTable tbody").innerHTML='<tr><td colspan="5" class="empty">ستظهر تفاصيل الشرائح بعد الحساب</td></tr>';
+      document.getElementById("steps").innerHTML='<div class="empty">ستظهر خطوات الحسبة هنا بعد إدخال البيانات.</div>';
+      document.getElementById("progressHigh").style.width="0%";document.getElementById("progressLow").style.width="0%";
+      state.result=null;
+    }
+    function resultText() {
+      const r=state.result;
+      if(!r)return "";
+      return "حاسبة الابتعاث\\nالفترة: "+fmtDate(state.dates.start.date,state.dates.start.calendar)+" إلى "+fmtDate(state.dates.end.date,state.dates.end.calendar)+"\\nأيام مسافة الطريق: "+r.travelDays+"\\nإجمالي الأيام: "+r.days+"\\nتفاصيل الشرائح:\\n"+r.segments.map(s=>s.year+" — "+s.days+" يوم × "+(s.rate*100)+"% — "+formatMoney(s.amount)).join("\\n")+"\\nالإجمالي: "+formatMoney(r.total);
+    }
+    async function shareResult() {
+      const text=resultText();if(!text){showToast("احسب المستحقات أولاً.");return;}
+      if(navigator.share){try{await navigator.share({title:"نتيجة حاسبة الابتعاث",text});return;}catch(error){if(error.name==="AbortError")return;}}
+      const url="https://wa.me/?text="+encodeURIComponent(text);window.open(url,"_blank","noopener,noreferrer");
+    }
+    const exclusionNames=["علاوة الخطر","يومية الميدان","الإعاشة الإضافية","المعنوية أو الفنية","إضافي 1","إضافي 2"];
+    function initReportModal() {
+      const host=document.getElementById("exclusionInputs");
+      host.innerHTML="";
+      exclusionNames.forEach((name,i)=>{
+        const row=document.createElement("div");row.className="exclusion-editor";
+        const title=document.createElement("strong");title.textContent=name;
+        const days=document.createElement("input");days.type="number";days.min="0";days.step="1";days.id="metaExDays"+i;days.placeholder="الأيام";days.setAttribute("aria-label",name+" عدد الأيام");
+        const amount=document.createElement("input");amount.type="number";amount.min="0";amount.step="0.01";amount.id="metaExAmount"+i;amount.placeholder="المبلغ";amount.setAttribute("aria-label",name+" المجموع");
+        row.append(title,days,amount);host.appendChild(row);
+      });
+    }
+    function openReportModal() {
+      if(!state.result){showToast("احسب المستحقات أولاً.");return;}
+      document.getElementById("reportModal").classList.add("show");
+    }
+    function closeReportModal(){document.getElementById("reportModal").classList.remove("show");}
+    function parseReportDecisionDate(calendar,raw){
+      const value=toLatin(String(raw||"").trim()).replace(/[.\-]/g,"/");
+      if(!value)return null;
+      let year,month,day;
+      let match=value.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+      if(match){year=Number(match[1]);month=Number(match[2]);day=Number(match[3]);}
+      else {
+        match=value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if(!match)return null;
+        day=Number(match[1]);month=Number(match[2]);year=Number(match[3]);
+      }
+      if(calendar==="hijri")return hijriToGregorian(year,month,day);
+      return isValidG(year,month,day)?safeDate(year,month,day):null;
+    }
+    function getReportMeta(){
+      const val=id=>document.getElementById(id).value.trim();
+      const exclusions=exclusionNames.map((name,i)=>({name,days:Number(val("metaExDays"+i))||0,amount:Number(val("metaExAmount"+i))||0}));
+      return {name:val("metaName"),generalNo:val("metaGeneralNo"),rank:val("metaRank"),unit:val("metaUnit"),sponsor:val("metaSponsor"),decisionNo:val("metaDecisionNo"),decisionDate:val("metaDecisionDate"),decisionCalendar:val("metaDecisionCalendar"),travelLabel:val("metaTravelLabel")||"مسافة الطريق",notes:val("metaExNotes"),extra1:val("metaExtraLabel1"),extra2:val("metaExtraLabel2"),exclusions};
+    }
+    function renderOfficialReport(meta) {
+      if(!state.result)return;
+      const r=state.result;
+      const put=(id,value)=>{document.getElementById(id).textContent=value||"";};
+      put("reportName",meta.name);put("reportGeneralNo",meta.generalNo);put("reportRank",meta.rank);put("reportUnit",meta.unit);put("reportSponsor",meta.sponsor);
+      put("reportDecisionNo",meta.decisionNo);
+      put("reportPeriod",fmtDate(state.dates.start.date,"gregorian",false)+" إلى "+fmtDate(state.dates.end.date,"gregorian",false));
+      put("reportCourseDays",formatNumber(r.days));put("reportTravelDays",formatNumber(r.travelDays));
+      put("reportTravelLabel",meta.travelLabel||"مسافة الطريق");
+      put("reportDecisionDate","");put("reportDecisionHijri","");
+      if(meta.decisionDate){
+        const decision=parseReportDecisionDate(meta.decisionCalendar,meta.decisionDate);
+        put("reportDecisionDate",fmtDate(decision,meta.decisionCalendar,false));
+      }
+      put("reportDecisionHijri",fmtDate(state.dates.start.date,"hijri",false)+" إلى "+fmtDate(state.dates.end.date,"hijri",false));
+      const tbody=document.getElementById("reportSegments");tbody.innerHTML="";
+      r.segments.forEach((seg,index)=>{
+        const tr=document.createElement("tr");
+        if(index===0){const entitlement=document.createElement("td");entitlement.rowSpan=r.segments.length;entitlement.textContent="الاستحقاق";entitlement.style.fontWeight="bold";tr.appendChild(entitlement);}
+        const salary=document.createElement("td");salary.textContent=formatNumber(seg.salary,2);tr.appendChild(salary);
+        const rate=document.createElement("td");rate.textContent=(seg.rate*100)+"%";tr.appendChild(rate);
+        const days=document.createElement("td");days.textContent=formatNumber(seg.days);tr.appendChild(days);
+        const amount=document.createElement("td");amount.textContent=formatMoney(seg.amount);tr.appendChild(amount);
+        if(index===0){const total=document.createElement("td");total.rowSpan=r.segments.length;total.className="total-box";total.textContent=formatMoney(r.total);tr.appendChild(total);}
+        tbody.appendChild(tr);
+      });
+      if(!r.segments.length){const tr=document.createElement("tr");tr.innerHTML='<td colspan="6">لا توجد شرائح استحقاق</td>';tbody.appendChild(tr);}
+      const names=["علاوة الخطر","يومية الميدان","الإعاشة الإضافية","المعنوية أو الفنية",meta.extra1||"..................",meta.extra2||".................."];
+      names.forEach((name,i)=>{put("reportExDay"+i,meta.exclusions[i].days?formatNumber(meta.exclusions[i].days):"");put("reportExAmount"+i,meta.exclusions[i].amount?formatMoney(meta.exclusions[i].amount):"");});
+      put("reportExtraLabel1",names[4]);put("reportExtraLabel2",names[5]);put("reportExNotes",meta.notes);
+      put("reportExTotal",formatMoney(meta.exclusions.reduce((sum,item)=>sum+item.amount,0)));
+    }
+    function initDateBlocks() {
+      const today=new Date(),start=safeDate(today.getFullYear(),today.getMonth()+1,today.getDate()),end=addDays(start,119);
+      state.dates.start.date=start;state.dates.end.date=end;
+      ["start","end"].forEach(key=>{
+        const block=document.querySelector('[data-date="'+key+'"]');fillDateBlock(block,state.dates[key].date,"gregorian");
+        block.querySelector(".date-equivalent").textContent="يقابل "+fmtDate(state.dates[key].date,"hijri");
+        block.querySelectorAll("[data-calendar]").forEach(button=>button.addEventListener("click",()=>setDateCalendar(key,button.dataset.calendar)));
+        block.querySelectorAll("select").forEach(select=>select.addEventListener("change",()=>updateDateBlock(key)));
+      });
+      refreshSalaryFields();
+      updateTotalDaysField();
+    }
+    function initConverter() {
+      const block=document.getElementById("converterDate"),now=new Date();
+      state.converter.date=safeDate(now.getFullYear(),now.getMonth()+1,now.getDate());
+      fillDateBlock(block,state.converter.date,"gregorian");
+      block.querySelectorAll("[data-calendar]").forEach(button=>button.addEventListener("click",()=>changeCalendar(block,button.dataset.calendar,state.converter)));
+      block.querySelectorAll("select").forEach(select=>select.addEventListener("change",updateConverter));
+      updateConverter();
+    }
+    document.getElementById("calcForm").addEventListener("submit",calculate);
+    document.getElementById("salary").addEventListener("input",e=>{formatSalaryTyping(e.target);attemptLiveCalculation();});
+    document.getElementById("salary").addEventListener("blur",e=>formatSalaryField(e.target));
+    document.getElementById("includeEndpoints").addEventListener("change",()=>{refreshSalaryFields();updateTotalDaysField();attemptLiveCalculation();});
+    document.getElementById("travelDays").addEventListener("input",()=>{refreshSalaryFields();updateTotalDaysField();attemptLiveCalculation();});
+    document.getElementById("clearButton").addEventListener("click",resetCalculator);
+    document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>setView(button.dataset.view)));
+    document.getElementById("themeToggle").addEventListener("click",()=>{
+      const root=document.documentElement,current=root.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+      const next=current==="dark"?"light":"dark";root.dataset.theme=next;
+      document.getElementById("themeToggle").innerHTML=icon(next==="dark"?"sun":"moon");
+    });
+    document.getElementById("themeToggle").innerHTML=icon(matchMedia("(prefers-color-scheme: dark)").matches?"sun":"moon");
+    document.getElementById("copyButton").addEventListener("click",async()=>{
+      const text=resultText();if(!text){showToast("احسب المستحقات أولاً.");return;}
+      try{await navigator.clipboard.writeText(text);showToast("تم نسخ النتيجة.");}
+      catch(_){const area=document.createElement("textarea");area.value=text;area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();const ok=document.execCommand("copy");area.remove();showToast(ok?"تم نسخ النتيجة.":"تعذّر النسخ؛ انسخ النتيجة يدوياً.");}
+    });
+    document.getElementById("shareButton").addEventListener("click",shareResult);
+    document.getElementById("printButton").addEventListener("click",openReportModal);
+    document.getElementById("cancelReportButton").addEventListener("click",closeReportModal);
+    document.getElementById("metaDecisionCalendar").addEventListener("change",e=>{
+      document.getElementById("metaDecisionDate").placeholder=e.target.value==="hijri"?"يوم / شهر / سنة هـ":"يوم / شهر / سنة م";
+    });
+    document.getElementById("confirmReportButton").addEventListener("click",()=>{
+      const meta=getReportMeta();
+      if(meta.decisionDate&&!parseReportDecisionDate(meta.decisionCalendar,meta.decisionDate)){
+        showToast(meta.decisionCalendar==="hijri"?"تاريخ القرار الهجري غير صحيح. أدخله يوم/شهر/سنة.":"تاريخ القرار الميلادي غير صحيح. أدخله يوم/شهر/سنة.");
+        document.getElementById("metaDecisionDate").focus();
+        return;
+      }
+      renderOfficialReport(meta);closeReportModal();window.print();
+    });
+    document.getElementById("reportModal").addEventListener("click",e=>{if(e.target.id==="reportModal")closeReportModal();});
+    initReportModal();
+    initDateBlocks();initConverter();
+    setTimeout(()=>document.getElementById("loader").classList.add("done"),180);
+  </script>
+</body>
+</html>
