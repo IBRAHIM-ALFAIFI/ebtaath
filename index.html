@@ -348,7 +348,7 @@
     <header class="topbar">
       <div class="brand">
         <div class="brand-mark"><svg aria-label="شعار حاسبة الابتعاث"><use href="#i-calc"></use></svg></div>
-        <div><h1>حاسبة الابتعاث</h1><p>احسب مستحقاتك التدريبية بكل وضوح</p></div>
+        <div><h1>حاسبة الابتعاث</h1><p>احسب استحقاق الابتعاث بكل سهولة</p></div>
       </div>
       <div class="top-actions">
         <button class="icon-button" id="themeToggle" aria-label="تبديل الوضع الفاتح والداكن" title="تبديل المظهر"><svg><use href="#i-moon"></use></svg></button>
@@ -360,7 +360,7 @@
     </nav>
     <main>
       <section class="view" id="view-calculator">
-        <div class="intro"><p class="eyebrow">حساب سريع وشفاف</p><h2>مستحقات دورة الابتعاث</h2><p class="subcopy">أدخل الراتب وتواريخ الدورة لعرض تقدير المستحقات حسب شرائح الابتعاث.</p></div>
+        <div class="intro"><p class="eyebrow">إدارة التأدية والرواتب للقوات البرية بالجنوبية</p><h2>مستحقات بدل الابتعاث</h2><p class="subcopy">أدخل الراتب وتواريخ الدورة لعرض الاستحقاق حسب شرائح الابتعاث.</p></div>
         <div class="calculator-grid">
           <form class="card form-card" id="calcForm" novalidate>
             <h3 class="card-heading"><span class="heading-icon"><svg><use href="#i-wallet"></use></svg></span>بيانات الدورة والراتب</h3>
@@ -396,7 +396,7 @@
           </form>
           <div class="result-column" id="resultColumn" aria-live="polite">
             <section class="card result-card" id="resultCard" aria-label="إجمالي المستحقات">
-              <div class="result-top"><span class="result-label">إجمالي المستحقات التقديري</span><span class="result-chip">الحسبة بالريال السعودي</span></div>
+              <div class="result-top"><span class="result-label">إجمالي المستحقات التقديري</span><span class="result-chip">الحسبة بالريال</span></div>
               <div class="total"><span id="totalValue">—</span><small>ريال</small></div>
               <div class="result-caption" id="resultCaption">أكمل البيانات لعرض نتيجة الحسبة</div>
               <div class="stat-grid">
@@ -459,8 +459,8 @@
       <div class="official-header">
         <div class="official-right-lines">
           <div>المملكة العربية السعودية</div>
-          <div class="dotted-line">................................</div>
-          <div class="dotted-line">................................</div>
+          <div class="dotted-line">وزارة الدفاع</div>
+          <div class="dotted-line">إدارة التأدية والرواتب للقوات البرية بالجنوبية</div>
         </div>
         <div class="official-logo-wrap">
           <img class="official-logo" src="logo.png" alt="شعار التقرير">
@@ -566,7 +566,7 @@
             <th>علاوة الخطر</th>
             <th>يومية الميدان</th>
             <th>الإعاشة الإضافية</th>
-            <th>المعنوية أو الفنية</th>
+            <th>الحدودية</th>
             <th id="reportExtraLabel1" class="dotted-header">..................</th>
             <th id="reportExtraLabel2" class="dotted-header">..................</th>
           </tr>
@@ -992,7 +992,7 @@
       if(navigator.share){try{await navigator.share({title:"نتيجة حاسبة الابتعاث",text});return;}catch(error){if(error.name==="AbortError")return;}}
       const url="https://wa.me/?text="+encodeURIComponent(text);window.open(url,"_blank","noopener,noreferrer");
     }
-    const exclusionNames=["علاوة الخطر","يومية الميدان","الإعاشة الإضافية","المعنوية أو الفنية","إضافي 1","إضافي 2"];
+    const exclusionNames=["علاوة الخطر","يومية الميدان","الإعاشة الإضافية","الحدودية","إضافي 1","إضافي 2"];
     function initReportModal() {
       const host=document.getElementById("exclusionInputs");
       host.innerHTML="";
@@ -1059,7 +1059,7 @@
         tbody.appendChild(tr);
       });
       if(!r.segments.length){const tr=document.createElement("tr");tr.innerHTML='<td colspan="6">لا توجد شرائح استحقاق</td>';tbody.appendChild(tr);}
-      const names=["علاوة الخطر","يومية الميدان","الإعاشة الإضافية","المعنوية أو الفنية",meta.extra1||"..................",meta.extra2||".................."];
+      const names=["علاوة الخطر","يومية الميدان","الإعاشة الإضافية","الحدودية",meta.extra1||"..................",meta.extra2||".................."];
       names.forEach((name,i)=>{put("reportExDay"+i,meta.exclusions[i].days?formatNumber(meta.exclusions[i].days):"");put("reportExAmount"+i,meta.exclusions[i].amount?formatMoney(meta.exclusions[i].amount):"");});
       put("reportExtraLabel1",names[4]);put("reportExtraLabel2",names[5]);put("reportExNotes",meta.notes);
       put("reportExTotal",formatMoney(meta.exclusions.reduce((sum,item)=>sum+item.amount,0)));
