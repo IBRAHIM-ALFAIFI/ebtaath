@@ -288,7 +288,6 @@
       .mobile-nav svg { width:20px; height:20px; }
       .toast { bottom:calc(150px + env(safe-area-inset-bottom)); white-space:normal; }
 
-      /* تجاوب نافذة بيانات التقرير على الجوال */
       .report-modal { padding:10px; }
       .report-modal-card { padding:16px; border-radius:16px; }
       .report-form-grid { grid-template-columns:1fr; gap:10px; }
@@ -752,7 +751,8 @@ document.head.appendChild(t);});
     function gregorianToHijri(date) {
       if (intlHijri) {
         const parts=Object.fromEntries(intlHijri.formatToParts(date).filter(p=>p.type!=="literal").map(p=>[p.type,Number(p.value)]));
-        if (parts.year && parts.month && parts.day) return {year:parts.year,month:parts.month,day:parts.day};
+        const year=parts.year||parts.relatedYear;
+        if (year && parts.month && parts.day) return {year,month:parts.month,day:parts.day};
       }
       return fallbackGToH(date);
     }
@@ -762,9 +762,9 @@ document.head.appendChild(t);});
         const date=fallbackHToG(year,month,day), h=fallbackGToH(date);
         return h.year===year&&h.month===month&&h.day===day ? date : null;
       }
-      const estimate=fallbackHToG(year,month,1);
-      const mid=Date.UTC(estimate.getUTCFullYear(),estimate.getUTCMonth(),estimate.getUTCDate());
-      for(let offset=-10;offset<=10;offset++){
+      const estimate=fallbackHToG(year,month,day);
+      const mid=Date.UTC(estimate.getUTCFullYear(),estimate.getUTCMonth(),estimate.getUTCDate(),12);
+      for(let offset=-12;offset<=12;offset++){
         const candidate=new Date(mid+offset*86400000);
         const h=gregorianToHijri(candidate);
         if(h.year===year&&h.month===month&&h.day===day) return candidate;
@@ -777,6 +777,7 @@ document.head.appendChild(t);});
       return isValidG(y,m,d) ? safeDate(y,m,d) : null;
     }
     function fmtDate(date,calendar,withEra=true) {
+      if(!date) return "";
       const p=calendarParts(date,calendar);
       return calendar==="hijri"
         ? p.day+" "+MONTHS_H[p.month-1]+" "+p.year+(withEra?"هـ":"")
@@ -808,7 +809,7 @@ document.head.appendChild(t);});
       clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>toast.classList.remove("show"),2400);
     }
     function fillDateBlock(block,date,calendar) {
-      const selects=block.querySelectorAll("select"), parts=calendarParts(date,calendar);
+      const selects=block.querySelectorAll("select");
       const [daySelect,monthSelect,yearSelect]=selects;
       const minYear=calendar==="hijri"?1300:1900, maxYear=calendar==="hijri"?1550:2100;
       daySelect.innerHTML=""; monthSelect.innerHTML=""; yearSelect.innerHTML="";
@@ -816,7 +817,10 @@ document.head.appendChild(t);});
       const months=calendar==="hijri"?MONTHS_H:MONTHS_G;
       months.forEach((name,i)=>monthSelect.add(new Option(name,String(i+1))));
       for(let y=minYear;y<=maxYear;y++) yearSelect.add(new Option(String(y),String(y)));
-      daySelect.value=String(parts.day); monthSelect.value=String(parts.month); yearSelect.value=String(parts.year);
+      if(date){
+        const parts=calendarParts(date,calendar);
+        daySelect.value=String(parts.day); monthSelect.value=String(parts.month); yearSelect.value=String(parts.year);
+      }
       block.dataset.ready="true";
     }
     function readDateBlock(block,calendar) {
@@ -845,7 +849,7 @@ document.head.appendChild(t);});
       if(data.calendar===calendar)return;
       data.calendar=calendar;
       block.querySelectorAll("[data-calendar]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.calendar===calendar)));
-      fillDateBlock(block,data.date,calendar);
+      if(data.date)fillDateBlock(block,data.date,calendar);
       updateDateBlock(key);
     }
     function monthPosition(date) { const p=datePartsG(date); return (p.month-1)*30+Math.min(p.day,30)-1; }
@@ -1014,7 +1018,7 @@ document.head.appendChild(t);});
       if(setter.calendar===calendar)return;
       setter.calendar=calendar;
       block.querySelectorAll("[data-calendar]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.calendar===calendar)));
-      fillDateBlock(block,setter.date,calendar);
+      if(setter.date)fillDateBlock(block,setter.date,calendar);
       if(block.id==="converterDate")updateConverter();
       else updateDateBlock(block.dataset.date);
     }
@@ -1037,7 +1041,7 @@ document.head.appendChild(t);});
       document.getElementById("salary").value="";state.salaries={};document.getElementById("travelDays").value="0";
       const today=new Date(),start=safeDate(today.getFullYear(),today.getMonth()+1,today.getDate()),end=addDays(start,119);
       state.dates.start.date=start;state.dates.end.date=end;
-      ["start","end"].forEach(key=>{const block=document.querySelector('[data-date="'+key+'"]');fillDateBlock(block,state.dates[key].date,state.dates[key].calendar);block.querySelector(".date-equivalent").textContent="يقابل "+fmtDate(state.dates[key].date,"hijri");});
+      ["start","end"].forEach(key=>{const block=document.querySelector('[data-date="'+key+'"]');fillDateBlock(block,state.dates[key].date,state.dates[key].calendar);block.querySelector(".date-equivalent").textContent="يقابل "+fmtDate(state.dates[key].date,state.dates[key].calendar==="hijri"?"gregorian":"hijri");});
       refreshSalaryFields();document.getElementById("includeEndpoints").checked=true;setError("");
       updateTotalDaysField();
       document.getElementById("totalValue").textContent="—";document.getElementById("totalValue").dataset.value="0";
@@ -1110,7 +1114,7 @@ document.head.appendChild(t);});
       put("reportDecisionDate","");put("reportDecisionHijri","");
       if(meta.decisionDate){
         const decision=parseReportDecisionDate(meta.decisionCalendar,meta.decisionDate);
-        put("reportDecisionDate",fmtDate(decision,meta.decisionCalendar,false));
+        if(decision)put("reportDecisionDate",fmtDate(decision,meta.decisionCalendar,false));
       }
       put("reportDecisionHijri",fmtDate(state.dates.start.date,"hijri",false)+" إلى "+fmtDate(state.dates.end.date,"hijri",false));
       const tbody=document.getElementById("reportSegments");tbody.innerHTML="";
