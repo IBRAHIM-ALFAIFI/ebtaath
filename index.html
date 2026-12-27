@@ -325,7 +325,7 @@
       .official-signatures { margin-top:26px!important; padding:0 20px!important; }
     }
   </style>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style id="screen-redesign">
 @media screen{
 :root{--bg:#eef0e8;--surface:#fff;--surface-solid:#fff;--surface-soft:#f4f5ef;--ink:#1e2718;--muted:#626b55;--line:#d6dac9;--green:#3f5428;--green-2:#586f36;--green-soft:#e7ecd9;--gold:#b48a32;--gold-soft:#f6eed9;--on-green:#fff;--shadow:0 1px 2px #1e27180d;--shadow-sm:none;--radius:14px}
@@ -372,6 +372,25 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .toast{bottom:calc(90px + env(safe-area-inset-bottom))}
 }
 </style>
+<style id="luxe">
+@media screen{
+.shell .topbar{background:linear-gradient(135deg,#17230f,#2f4020);color:#fff;border:1px solid #c9a24a66;border-bottom:3px solid #c9a24a;border-radius:18px;padding:18px;margin:14px 0 18px}
+.shell .brand p{color:#dbe3cb}
+.shell .brand-mark{background:linear-gradient(145deg,#e2c477,#b48a32);color:#1e2718}
+.shell .icon-button{background:#ffffff12;border-color:#ffffff30;color:#fff}
+.shell .card{border-radius:18px;box-shadow:0 12px 32px #1e271814}
+.shell .result-card{background:linear-gradient(145deg,#2c3d1d,#141d0d);border:1px solid #c9a24a80}
+.shell .total{color:#f0d999}
+.shell svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+}
+</style>
+<script id="lucide-icons">
+addEventListener("DOMContentLoaded",()=>{const t=document.createElement("script");t.src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js";
+t.onload=()=>{const N={calc:"calculator",calendar:"calendar",wallet:"wallet",clock:"clock-3",swap:"arrow-left-right",copy:"copy",share:"share-2",print:"printer",alert:"triangle-alert",check:"check",eraser:"eraser",sun:"sun",moon:"moon",book:"book-open"};
+const run=()=>{let n=0;document.querySelectorAll("svg > use").forEach(u=>{const k=(u.getAttribute("href")||"").slice(3);if(!N[k])return;const i=document.createElement("i");i.dataset.lucide=N[k];i.setAttribute("aria-hidden","true");u.parentNode.replaceWith(i);n++;});if(n)lucide.createIcons();};
+run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true});};
+document.head.appendChild(t);});
+</script>
 </head>
 <body>
   <svg aria-hidden="true" class="sr-only" xmlns="http://www.w3.org/2000/svg">
@@ -506,9 +525,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
       <div class="official-header">
         <div class="official-right-lines">
           <div>المملكة العربية السعودية</div>
-          <div class="dotted-line">     وزارة الدفاع</div>
-          <div class="dotted-line">إدارة التأدية والرواتب</div>
-          <div class="dotted-line">للقوات البرية بالجنوبية</div>
+          <div class="dotted-line">وزارة الدفاع</div>
+          <div class="dotted-line">إدارة التأدية والرواتب للقوات البرية بالجنوبية</div>
         </div>
         <div class="official-logo-wrap">
           <img class="official-logo" src="logo.png" alt="شعار التقرير">
