@@ -231,6 +231,17 @@
     .report-modal-actions { display:flex; justify-content:flex-end; gap:9px; margin-top:20px; }
     .report-modal-actions button { min-height:46px; }
 
+    /* نافذة معاينة ومشاركة الملصق الفخم */
+    .sticker-modal-card { width:min(540px,100%); margin:auto; background:#151d10; color:#f3f5ec; border:1px solid #c9a24a88; border-radius:20px; padding:20px; box-shadow:0 24px 70px rgba(0,0,0,.55); }
+    .sticker-modal-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+    .sticker-modal-head h2 { margin:0; font-size:19px; color:#f0d999; }
+    .sticker-preview-wrap { background:#0d1309; border:1px solid #c9a24a44; border-radius:16px; padding:12px; display:flex; justify-content:center; align-items:center; max-height:62vh; overflow:auto; }
+    .sticker-preview-img { width:100%; max-width:440px; height:auto; border-radius:14px; display:block; box-shadow:0 16px 38px rgba(0,0,0,.45); }
+    .sticker-modal-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:16px; }
+    .sticker-modal-actions button { flex:1; min-width:130px; min-height:46px; }
+    .sticker-modal-card .secondary { background:#222d1b; color:#eef2e6; border-color:#c9a24a55; }
+    .sticker-modal-card .secondary:hover { background:#2c3a22; border-color:#e2c477; }
+
     .toast { position:fixed; z-index:120; bottom:calc(94px + env(safe-area-inset-bottom)); left:50%; transform:translate(-50%,14px); opacity:0; pointer-events:none; color:#fff; background:#17352f; padding:12px 18px; border-radius:12px; box-shadow:var(--shadow); font-size:13px; transition:.25s; max-width:calc(100% - 32px); text-align:center; }
     .toast.show { transform:translate(-50%,0); opacity:1; }
     .mobile-nav { display:none; }
@@ -296,6 +307,7 @@
       .exclusion-editor.header-row { display:none; }
       .report-modal-actions { flex-direction:column-reverse; }
       .report-modal-actions button { width:100%; }
+      .sticker-modal-actions { flex-direction:column; }
     }
     @media (max-width:360px) {
       .shell { width:calc(100% - 16px); }
@@ -702,6 +714,23 @@ document.head.appendChild(t);});
       </div>
     </div>
   </div>
+
+  <div class="report-modal" id="stickerModal" role="dialog" aria-modal="true" aria-labelledby="stickerModalTitle">
+    <div class="sticker-modal-card">
+      <div class="sticker-modal-head">
+        <h2 id="stickerModalTitle">ملصق مستحقات الابتعاث</h2>
+        <button class="icon-button" id="closeStickerButton" type="button" aria-label="إغلاق نافذة الملصق">✕</button>
+      </div>
+      <div class="sticker-preview-wrap">
+        <img class="sticker-preview-img" id="stickerPreviewImg" alt="معاينة ملصق مستحقات الابتعاث">
+      </div>
+      <div class="sticker-modal-actions">
+        <button class="primary" id="shareStickerFileButton" type="button"><svg><use href="#i-share"></use></svg>مشاركة الملصق</button>
+        <button class="secondary" id="downloadStickerButton" type="button"><svg><use href="#i-copy"></use></svg>تحميل PNG</button>
+      </div>
+    </div>
+  </div>
+
   <nav class="mobile-nav" aria-label="التنقل السفلي">
     <button data-view="calculator" aria-current="page"><svg><use href="#i-calc"></use></svg><span>الحاسبة</span></button>
     <button data-view="converter"><svg><use href="#i-swap"></use></svg><span>تحويل التاريخ</span></button>
@@ -712,7 +741,7 @@ document.head.appendChild(t);});
     const MONTHS_G = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
     const MONTHS_H = ["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
     const WEEKDAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
-    const state = { dates:{start:{calendar:"gregorian",date:null},end:{calendar:"gregorian",date:null}}, converter:{calendar:"gregorian",date:null}, salaries:{}, history:[], result:null };
+    const state = { dates:{start:{calendar:"gregorian",date:null},end:{calendar:"gregorian",date:null}}, converter:{calendar:"gregorian",date:null}, salaries:{}, history:[], result:null, stickerBlob:null, stickerUrl:"" };
     const intlHijri = (() => {
       try {
         const formatter = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", {year:"numeric",month:"numeric",day:"numeric",timeZone:"UTC"});
@@ -1057,10 +1086,240 @@ document.head.appendChild(t);});
       if(!r)return "";
       return "حاسبة الابتعاث\nالفترة: "+fmtDate(state.dates.start.date,state.dates.start.calendar)+" إلى "+fmtDate(state.dates.end.date,state.dates.end.calendar)+"\nأيام مسافة الطريق: "+r.travelDays+"\nإجمالي الأيام: "+r.days+"\nتفاصيل الشرائح:\n"+r.segments.map(s=>s.year+" — "+s.days+" يوم × "+(s.rate*100)+"% — "+formatMoney(s.amount)).join("\n")+"\nالإجمالي: "+formatMoney(r.total);
     }
+
+    function roundRectPath(ctx,x,y,w,h,r){
+      ctx.beginPath();
+      ctx.moveTo(x+r,y);
+      ctx.arcTo(x+w,y,x+w,y+h,r);
+      ctx.arcTo(x+w,y+h,x,y+h,r);
+      ctx.arcTo(x,y+h,x,y,r);
+      ctx.arcTo(x,y,x+w,y,r);
+      ctx.closePath();
+    }
+    async function generateStickerBlob(){
+      const r=state.result;
+      if(!r)return null;
+      if(document.fonts && document.fonts.ready){try{await document.fonts.ready;}catch(_){}}
+      const segs=r.segments||[];
+      const rowH=64;
+      const width=1080;
+      const height=740 + Math.max(1,segs.length)*rowH;
+      const canvas=document.createElement("canvas");
+      canvas.width=width;
+      canvas.height=height;
+      const ctx=canvas.getContext("2d");
+
+      ctx.direction="rtl";
+      ctx.textAlign="right";
+
+      // خلفية فخمة زيتونية داكنة مع هالات ذهبية
+      const bgGrad=ctx.createLinearGradient(0,0,width,height);
+      bgGrad.addColorStop(0,"#141e0d");
+      bgGrad.addColorStop(.55,"#223116");
+      bgGrad.addColorStop(1,"#0e1509");
+      ctx.fillStyle=bgGrad;
+      ctx.fillRect(0,0,width,height);
+
+      const glow1=ctx.createRadialGradient(180,120,20,180,120,420);
+      glow1.addColorStop(0,"rgba(217,182,101,.22)");
+      glow1.addColorStop(1,"rgba(217,182,101,0)");
+      ctx.fillStyle=glow1;
+      ctx.fillRect(0,0,width,height);
+
+      const glow2=ctx.createRadialGradient(width-120,height-140,20,width-120,height-140,460);
+      glow2.addColorStop(0,"rgba(157,187,112,.16)");
+      glow2.addColorStop(1,"rgba(157,187,112,0)");
+      ctx.fillStyle=glow2;
+      ctx.fillRect(0,0,width,height);
+
+      // إطار الملصق الذهبي
+      const pad=42;
+      roundRectPath(ctx,pad,pad,width-pad*2,height-pad*2,40);
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle="rgba(255,255,255,.025)";
+      ctx.fillRect(pad,pad,width-pad*2,height-pad*2);
+      ctx.restore();
+      ctx.strokeStyle="rgba(226,196,119,.75)";
+      ctx.lineWidth=3;
+      ctx.stroke();
+
+      // شريط علوي ذهبي
+      const topBar=ctx.createLinearGradient(pad,pad,width-pad,pad);
+      topBar.addColorStop(0,"#b48a32");
+      topBar.addColorStop(.5,"#f0d999");
+      topBar.addColorStop(1,"#b48a32");
+      ctx.fillStyle=topBar;
+      ctx.fillRect(pad+36,pad+28,width-pad*2-72,6);
+
+      // ترويسة الملصق
+      ctx.fillStyle="#e2c477";
+      ctx.font="700 28px 'IBM Plex Sans Arabic','Tajawal',sans-serif";
+      ctx.fillText("إدارة التأدية والرواتب للقوات البرية بالجنوبية",92,138);
+
+      ctx.fillStyle="#ffffff";
+      ctx.font="800 50px 'IBM Plex Sans Arabic','Tajawal',sans-serif";
+      ctx.fillText("ملصق مستحقات الابتعاث",92,202);
+
+      // شارة الفئة
+      ctx.textAlign="left";
+      roundRectPath(ctx,92,158,230,52,16);
+      ctx.fillStyle="rgba(226,196,119,.16)";
+      ctx.fill();
+      ctx.strokeStyle="rgba(226,196,119,.5)";
+      ctx.lineWidth=1.5;
+      ctx.stroke();
+      ctx.fillStyle="#f0d999";
+      ctx.font="700 25px 'IBM Plex Sans Arabic','Tajawal',sans-serif";
+      ctx.fillText("الحسبة بالريال",115,193);
+      ctx.textAlign="right";
+
+      // بطاقة الإجمالي الرئيسية
+      roundRectPath(ctx,84,244,width-168,210,30);
+      const totalCard=ctx.createLinearGradient(84,244,width-84,454);
+      totalCard.addColorStop(0,"rgba(255,255,255,.08)");
+      totalCard.addColorStop(1,"rgba(255,255,255,.03)");
+      ctx.fillStyle=totalCard;
+      ctx.fill();
+      ctx.strokeStyle="rgba(226,196,119,.45)";
+      ctx.lineWidth=2;
+      ctx.stroke();
+
+      ctx.fillStyle="#d5e2c6";
+      ctx.font="600 28px 'IBM Plex Sans Arabic','Tajawal',sans-serif";
+      ctx.fillText("إجمالي المستحقات التقديري",124,302);
+
+      ctx.fillStyle="#f5df9e";
+      ctx.font="800 74px 'IBM Plex Sans Arabic','Tajawal',sans-serif";
+      ctx.fillText(formatNumber(r.total,2)+" ريال",124,386);
+
+      const periodStr=fmtDate(state.dates.start.date,state.dates.start.calendar)+" — "+fmtDate(state.dates.end.date,state.dates.end.calendar);
+      ctx.fillStyle="#c5d2b7";
+      ctx.font="500 25px 'IBM Plex Sans Arabic','Tajawal',sans-serif";
+      ctx.fillText("الفترة: "+periodStr,124,432);
+
+      // شبكة الإحصائيات (4 بطاقات)
+      const stats=[
+        {label:"إجمالي الأيام",val:formatNumber(r.days),accent:"#f0d999"},
+        {label:"المدة التقريبية",val:durationLabel(r.days),accent:"#ffffff"},
+        {label:"أيام 75%",val:formatNumber(r.highDays),accent:"#9dbb70"},
+        {label:"أيام 37.5%",val:formatNumber(r.lowDays),accent:"#d9b665"}
+      ];
+      const gap=18, cardW=(width-168-gap*3)/4, cardY=482, cardH=134;
+      stats.forEach((st,i)=>{
+        const x=84+i*(cardW+gap);
+        roundRectPath(ctx,x,cardY,cardW,cardH,22);
+        ctx.fillStyle="rgba(255,255,255,.055)";
+        ctx.fill();
+        ctx.strokeStyle="rgba(255,255,255,.14)";
+        ctx.lineWidth=1.5;
+        ctx.stroke();
+
+        ctx.fillStyle=st.accent;
+        ctx.font="800 32px 'IBM Plex Sans Arabic','Tajawal',sans-serif";
+        ctx.fillText(st.val,x+20,cardY+58);
+
+        ctx.fillStyle="#c5d2b7";
+        ctx.font="600 22px 'IBM Plex Sans Arabic','Tajawal',sans-serif";
+        ctx.fillText(st.label,x+20,cardY+102);
+      });
+
+      // سطر مسافة الطريق
+      ctx.fillStyle="#dbe5d0";
+      ctx.font="600 26px 'IBM Plex Sans Arabic','Tajawal',sans-serif";
+      ctx.fillText("أيام مسافة الطريق: "+formatNumber(r.travelDays)+" يوم",92,664);
+
+      // جدول الشرائح
+      const tblX=84, tblY=694, tblW=width-168;
+      roundRectPath(ctx,tblX,tblY,tblW,56+segs.length*rowH,24);
+      ctx.fillStyle="rgba(10,16,8,.52)";
+      ctx.fill();
+      ctx.strokeStyle="rgba(226,196,119,.35)";
+      ctx.lineWidth=1.8;
+      ctx.stroke();
+
+      const cols=[
+        {title:"السنة",offset:22},
+        {title:"النسبة",offset:190},
+        {title:"الأيام",offset:350},
+        {title:"الراتب",offset:505},
+        {title:"المبلغ",offset:690}
+      ];
+      ctx.fillStyle="#e2c477";
+      ctx.font="700 24px 'IBM Plex Sans Arabic','Tajawal',sans-serif";
+      cols.forEach(c=>ctx.fillText(c.title,tblX+c.offset,tblY+37));
+
+      segs.forEach((s,idx)=>{
+        const ry=tblY+56+idx*rowH;
+        if(idx>0){
+          ctx.strokeStyle="rgba(255,255,255,.1)";
+          ctx.lineWidth=1;
+          ctx.beginPath();
+          ctx.moveTo(tblX+20,ry);
+          ctx.lineTo(tblX+tblW-20,ry);
+          ctx.stroke();
+        }
+        ctx.fillStyle="#f4f7ef";
+        ctx.font="700 25px 'IBM Plex Sans Arabic','Tajawal',sans-serif";
+        ctx.fillText(String(s.year),tblX+cols[0].offset,ry+41);
+        ctx.fillStyle=s.rate<.5?"#e3c67e":"#9dbb70";
+        ctx.fillText((s.rate*100)+"%",tblX+cols[1].offset,ry+41);
+        ctx.fillStyle="#f4f7ef";
+        ctx.fillText(formatNumber(s.days),tblX+cols[2].offset,ry+41);
+        ctx.fillStyle="#d5e2c6";
+        ctx.fillText(formatNumber(s.salary,2),tblX+cols[3].offset,ry+41);
+        ctx.fillStyle="#f5df9e";
+        ctx.font="800 25px 'IBM Plex Sans Arabic','Tajawal',sans-serif";
+        ctx.fillText(formatMoney(s.amount),tblX+cols[4].offset,ry+41);
+      });
+
+      // التذييل
+      const footY=height-66;
+      ctx.fillStyle="rgba(226,196,119,.65)";
+      ctx.font="600 22px 'IBM Plex Sans Arabic','Tajawal',sans-serif";
+      ctx.fillText("حاسبة الابتعاث • ملصق مشاركة رسمي",92,footY);
+
+      return new Promise(resolve=>canvas.toBlob(resolve,"image/png",0.96));
+    }
+    function downloadSticker(){
+      if(!state.stickerBlob)return;
+      const url=URL.createObjectURL(state.stickerBlob);
+      const a=document.createElement("a");
+      a.href=url;
+      a.download="ملصق-الابتعاث.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1500);
+      showToast("تم تحميل الملصق بصيغة PNG.");
+    }
+    async function shareStickerFile(){
+      if(!state.stickerBlob)return;
+      const file=new File([state.stickerBlob],"ملصق-الابتعاث.png",{type:"image/png"});
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        try{
+          await navigator.share({title:"ملصق مستحقات الابتعاث",files:[file]});
+          return;
+        }catch(error){
+          if(error && error.name==="AbortError")return;
+        }
+      }
+      downloadSticker();
+    }
+    function closeStickerModal(){
+      document.getElementById("stickerModal").classList.remove("show");
+      document.body.style.overflow="";
+    }
     async function shareResult() {
-      const text=resultText();if(!text){showToast("احسب المستحقات أولاً.");return;}
-      if(navigator.share){try{await navigator.share({title:"نتيجة حاسبة الابتعاث",text});return;}catch(error){if(error.name==="AbortError")return;}}
-      const url="https://wa.me/?text="+encodeURIComponent(text);window.open(url,"_blank","noopener,noreferrer");
+      if(!state.result){showToast("احسب المستحقات أولاً.");return;}
+      const blob=await generateStickerBlob();
+      if(!blob){showToast("تعذّر إنشاء الملصق.");return;}
+      state.stickerBlob=blob;
+      if(state.stickerUrl)URL.revokeObjectURL(state.stickerUrl);
+      state.stickerUrl=URL.createObjectURL(blob);
+      document.getElementById("stickerPreviewImg").src=state.stickerUrl;
+      document.getElementById("stickerModal").classList.add("show");
+      document.body.style.overflow="hidden";
     }
     const exclusionNames=["علاوة الخطر","يومية الميدان","الإعاشة الإضافية","الحدودية","إضافي 1","إضافي 2"];
     function initReportModal() {
@@ -1173,6 +1432,10 @@ document.head.appendChild(t);});
       catch(_){const area=document.createElement("textarea");area.value=text;area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();const ok=document.execCommand("copy");area.remove();showToast(ok?"تم نسخ النتيجة.":"تعذّر النسخ؛ انسخ النتيجة يدوياً.");}
     });
     document.getElementById("shareButton").addEventListener("click",shareResult);
+    document.getElementById("closeStickerButton").addEventListener("click",closeStickerModal);
+    document.getElementById("shareStickerFileButton").addEventListener("click",shareStickerFile);
+    document.getElementById("downloadStickerButton").addEventListener("click",downloadSticker);
+    document.getElementById("stickerModal").addEventListener("click",e=>{if(e.target.id==="stickerModal")closeStickerModal();});
     document.getElementById("printButton").addEventListener("click",openReportModal);
     document.getElementById("cancelReportButton").addEventListener("click",closeReportModal);
     document.getElementById("metaDecisionCalendar").addEventListener("change",e=>{
